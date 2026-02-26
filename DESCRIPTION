@@ -1,0 +1,30 @@
+Package: qmccm
+Title: Q Multi-Criteria Consensus Model
+Version: 0.2.0
+Authors@R: c(
+    person(
+      "Jane", "Doe",
+      email = "jane@example.com",
+      role = c("aut", "cre")
+    )
+  )
+Description: An integrated framework for building consensus priorities using 
+    Q-methodology and Fuzzy Multi-Criteria Decision Making (MCDM). 
+    Supports dual-track input from ranking and rating (Likert) surveys.
+Depends: R (>= 4.0.0)
+Imports: 
+    tidyverse,
+    qmethod,
+    ordinal,
+    e1071,
+    stats,
+    utils,
+    tibble
+Suggests: 
+    Rglpk,
+    knitr,
+    rmarkdown
+License: MIT
+Encoding: UTF-8
+LazyData: true
+RoxygenNote: 7.3.3
