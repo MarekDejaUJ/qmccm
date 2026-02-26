@@ -3,8 +3,8 @@ Title: Q Multi-Criteria Consensus Model
 Version: 0.2.0
 Authors@R: c(
     person(
-      "Jane", "Doe",
-      email = "jane@example.com",
+      "Marek", "Deja",
+      email = "marek.deja@uj.edu.pl",
       role = c("aut", "cre")
     )
   )
