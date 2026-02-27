@@ -2624,15 +2624,78 @@ run_gao_soranzo <- function(qdata, nfactors = 3, qsort_preset = NULL, rotation =
   # Analysis 4 & 5: Interactions
   long_df$Q_Factor <- get_qf(long_df$Respondent)
   long_df_c <- long_df[!is.na(long_df$Q_Factor), , drop = FALSE]
-  model_int_pref <- if (nlevels(long_df_c$Q_Factor) >= 2) {
-    tryCatch(ordinal::clm(Score_Ordinal ~ Block * Q_Factor, data = long_df_c), error = function(e) NULL)
-  } else NULL
+
+  # ── Analysis 4: Block × Q_Factor ─────────────────────────────────────────
+  # Data source depends on instrument type:
+  #
+  #   MCDM available (Track A / generate_expert_testdata):
+  #     Use block-level criterion ratings (n_resp × n_blocks rows).
+  #     Rationale: within-block ranking architecture means Q-sort z-scores
+  #     carry no between-block signal — all blocks have the same within-block
+  #     rank distribution, so block-level mean z-scores are structurally equal.
+  #     Between-block strategic preferences live exclusively in qdata$mcdm.
+  #
+  #   MCDM unavailable (Track B / Likert):
+  #     Fall back to Q-sort tier CLM with an informative warning.
+
+  if (!is.null(qdata$mcdm) && nlevels(factor(long_df_c$Q_Factor)) >= 2) {
+    mcdm_arr  <- qdata$mcdm                              # n_resp × n_blk × n_crit
+    resp_ids  <- dimnames(mcdm_arr)[[1]]
+    blk_ids   <- dimnames(mcdm_arr)[[2]]
+
+    if (is.null(resp_ids))
+      resp_ids <- paste0("R", seq_len(dim(mcdm_arr)[1]))
+    if (is.null(blk_ids))
+      blk_ids  <- unique(items_meta$block)
+
+    mcdm_long_a4 <- do.call(rbind, lapply(seq_along(resp_ids), function(i) {
+      do.call(rbind, lapply(seq_along(blk_ids), function(bi) {
+        data.frame(
+          Respondent  = resp_ids[i],
+          Block       = blk_ids[bi],
+          Block_Score = mean(mcdm_arr[i, bi, ], na.rm = TRUE),
+          stringsAsFactors = FALSE
+        )
+      }))
+    }))
+
+    mcdm_long_a4$Q_Factor   <- get_qf(mcdm_long_a4$Respondent)
+    mcdm_long_a4            <- mcdm_long_a4[!is.na(mcdm_long_a4$Q_Factor), ]
+    mcdm_long_a4$Block      <- factor(mcdm_long_a4$Block)
+    mcdm_long_a4$Q_Factor   <- factor(mcdm_long_a4$Q_Factor)
+    mcdm_long_a4$Respondent <- factor(mcdm_long_a4$Respondent)
+
+    # Repeated-measures split-plot ANOVA
+    #   Between-respondents:           Q_Factor
+    #   Within-respondents (over blk): Block, Block:Q_Factor  ← interaction of interest
+    model_int_pref <- tryCatch(
+      stats::aov(
+        Block_Score ~ Block * Q_Factor + Error(Respondent / Block),
+        data = mcdm_long_a4
+      ),
+      error = function(e) NULL
+    )
+    a4_source <- "mcdm"
+
+  } else {
+    # Fallback: Q-sort tier CLM (Track B only; see note above on structural limits)
+    if (is.null(qdata$mcdm))
+      message("Analysis 4: MCDM data absent; using Q-sort tier CLM (Track B fallback).")
+    model_int_pref <- if (nlevels(factor(long_df_c$Q_Factor)) >= 2)
+      tryCatch(
+        ordinal::clm(Score_Ordinal ~ Block * Q_Factor, data = long_df_c),
+        error = function(e) NULL
+      ) else NULL
+    a4_source <- "qsort"
+  }
+
+  # ── Analysis 5: Variable × Q_Factor (unchanged) ──────────────────────────
   if (nrow(dom_long) > 0) {
     dom_long$Q_Factor <- get_qf(dom_long$Respondent)
     dom_long_c <- dom_long[!is.na(dom_long$Q_Factor), , drop = FALSE]
-    model_int_dom <- if (nlevels(dom_long_c$Q_Factor) >= 2) {
+    model_int_dom <- if (nlevels(dom_long_c$Q_Factor) >= 2)
       stats::aov(Dominance ~ Variable * Q_Factor, data = dom_long_c)
-    } else NULL
+    else NULL
   } else {
     model_int_dom <- NULL
   }
@@ -2647,7 +2710,21 @@ run_gao_soranzo <- function(qdata, nfactors = 3, qsort_preset = NULL, rotation =
     analysis1_overall_preference = list(model = model_pref, anova = if (!is.null(model_pref)) anova(model_pref) else NULL, block_means = summ_pref),
     analysis2_overall_dominance = list(csd = dom_csd, anova = if (!is.null(model_dom)) summary(model_dom) else NULL),
     analysis3_individual_differences = list(loadings = q_res$loadings, assignments = assignments, factor_scores = fs, consensus = head(consensus, 10), distinguishing = tail(consensus, 10)),
-    analysis4_interaction_preference = list(model = model_int_pref, anova = if (!is.null(model_int_pref)) anova(model_int_pref) else NULL),
-    analysis5_interaction_dominance = list(model = model_int_dom, anova = if (!is.null(model_int_dom)) summary(model_int_dom) else NULL)
+    analysis4_interaction_preference = list(
+      model  = model_int_pref,
+      source = a4_source,      # "mcdm" | "qsort"
+      anova  = if (!is.null(model_int_pref)) {
+        if (a4_source == "mcdm") {
+          # Extract Within stratum: Block and Block:Q_Factor terms
+          sm <- summary(model_int_pref)
+          # The within stratum is named "Error: Respondent:Block"
+          within_key <- grep("Respondent.*Block|Block.*Respondent",
+                             names(sm), value = TRUE)
+          if (length(within_key) >= 1) sm[[within_key[1]]][[1]] else sm
+        } else {
+          anova(model_int_pref)
+        }
+      } else NULL
+    ),    analysis5_interaction_dominance = list(model = model_int_dom, anova = if (!is.null(model_int_dom)) summary(model_int_dom) else NULL)
   )
 }
