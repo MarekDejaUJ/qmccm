@@ -19,7 +19,6 @@
 #       Vygotsky (1978) mediation; Engeström (1987) Activity Theory –
 #       whether the skill requires computational software/tools.
 # ─────────────────────────────────────────────────────────────────────
-
 build_item_meta <- function() {
   tibble::tribble(
     ~id, ~block, ~label_en,
@@ -62,7 +61,6 @@ build_item_meta <- function() {
     "E8", "E", "Living systematic review methodology"
   )
 }
-
 build_criteria_meta <- function() {
   tibble::tribble(
     ~id, ~label_en, ~type,
@@ -74,7 +72,6 @@ build_criteria_meta <- function() {
     "CR6", "Practice relevance",          "max"
   )
 }
-
 build_block_meta <- function() {
   tibble::tribble(
     ~id, ~label_en, ~label_short, ~n_items,
@@ -85,7 +82,6 @@ build_block_meta <- function() {
     "E", "Bayesian & Advanced Synthesis",         "Bayesian",     8L
   )
 }
-
 build_item_variables <- function() {
   # Grounded in Anderson & Krathwohl (2001), CEFR (2001), Engestrom (1987)
   tibble::tribble(
@@ -124,7 +120,6 @@ build_item_variables <- function() {
     "E8", "Strategic",    "Receptive",  "No"
   )
 }
-
 #' @export
 parse_expert_survey <- function(filepath,
                                 sep = "\t",
@@ -138,24 +133,19 @@ parse_expert_survey <- function(filepath,
                                 block_meta = NULL,
                                 item_variables = NULL,
                                 qsort_preset = "sym7_32") {
-
   if (is.null(item_meta)) item_meta <- build_item_meta()
   if (is.null(criteria_meta)) criteria_meta <- build_criteria_meta()
   if (is.null(block_meta)) block_meta <- build_block_meta()
   if (is.null(item_variables)) item_variables <- build_item_variables()
-
   raw <- read.delim(filepath, sep = sep, skip = skip_rows,
                     header = FALSE, stringsAsFactors = FALSE,
                     check.names = FALSE, fileEncoding = "UTF-8")
-
   n_resp <- nrow(raw)
   item_ids <- item_meta$id
   criteria_ids <- criteria_meta$id
   block_ids <- block_meta$id
-
   rankings_mat <- matrix(NA_integer_, nrow = n_resp, ncol = length(item_ids),
                          dimnames = list(paste0("R", seq_len(n_resp)), item_ids))
-
   for (r in seq_len(n_resp)) {
     all_ranks <- integer(0)
     blocks <- unique(item_meta$block)
@@ -189,7 +179,6 @@ parse_expert_survey <- function(filepath,
     }
     rankings_mat[r, names(all_ranks)] <- as.integer(all_ranks)
   }
-
   criteria_rank_mat <- matrix(NA_integer_, nrow = n_resp, ncol = length(criteria_ids),
                               dimnames = list(paste0("R", seq_len(n_resp)), criteria_ids))
   for (r in seq_len(n_resp)) {
@@ -200,7 +189,6 @@ parse_expert_survey <- function(filepath,
       if (cids[pos] %in% criteria_ids) criteria_rank_mat[r, cids[pos]] <- pos
     }
   }
-
   mcdm_raw <- as.matrix(raw[, mcdm_cols])
   mode(mcdm_raw) <- "integer"
   n_blocks <- length(block_ids)
@@ -213,14 +201,12 @@ parse_expert_survey <- function(filepath,
     col_end <- cr * n_blocks
     mcdm_array[, , cr] <- mcdm_raw[, col_start:col_end]
   }
-
   closing_df <- if (length(closing_cols) > 0 && max(closing_cols) <= ncol(raw)) {
     raw[, closing_cols, drop = FALSE]
   } else {
     data.frame(row.names = paste0("R", seq_len(n_resp)))
   }
   rownames(closing_df) <- paste0("R", seq_len(n_resp))
-
   qdata <- list(
     type = "ranking",
     meta = list(
@@ -235,11 +221,9 @@ parse_expert_survey <- function(filepath,
     mcdm = mcdm_array,
     closing = closing_df
   )
-
   return(qdata)
 }
 # 02_parse_likert_survey.R
-
 #' @export
 parse_likert_survey <- function(data,
                                 items_meta,
@@ -252,15 +236,12 @@ parse_likert_survey <- function(data,
                                 respondent_ids = NULL,
                                 closing_columns = NULL,
                                 item_variables = NULL) {
-
   if (is.character(data) && length(data) == 1 && file.exists(data)) {
     data <- read.csv(data, stringsAsFactors = FALSE, check.names = FALSE)
   }
   data <- as.data.frame(data)
-
   item_ids <- items_meta$id
   n_items <- length(item_ids)
-
   if (is.null(item_columns)) {
     matched <- intersect(item_ids, colnames(data))
     if (length(matched) == n_items) {
@@ -269,7 +250,6 @@ parse_likert_survey <- function(data,
       stop("Cannot auto-detect item columns. Provide item_columns mapping.")
     }
   }
-
   if (is.character(item_columns) && !is.null(names(item_columns))) {
     item_mat <- as.matrix(data[, item_columns, drop = FALSE])
     colnames(item_mat) <- names(item_columns)
@@ -280,24 +260,19 @@ parse_likert_survey <- function(data,
     item_mat <- as.matrix(data[, item_columns, drop = FALSE])
     colnames(item_mat) <- item_ids
   }
-
   mode(item_mat) <- "numeric"
   n_resp <- nrow(item_mat)
-
   if (is.null(respondent_ids)) respondent_ids <- paste0("R", seq_len(n_resp))
   rownames(item_mat) <- respondent_ids
-
   val_range <- range(item_mat, na.rm = TRUE)
   if (val_range[1] < scale_range[1] || val_range[2] > scale_range[2]) {
     warning("Values outside declared scale_range detected.")
   }
-
   if (direction == "high_is_competent") {
     need_mat <- -item_mat
   } else {
     need_mat <- item_mat
   }
-
   set.seed(1)
   if (rank_scope == "global") {
     rank_mat <- t(apply(need_mat, 1, function(x) {
@@ -322,16 +297,13 @@ parse_likert_survey <- function(data,
       }
     }
   }
-
   colnames(rank_mat) <- item_ids
   rownames(rank_mat) <- respondent_ids
-
   closing_df <- data.frame(row.names = respondent_ids)
   if (!is.null(closing_columns)) {
     closing_df <- data[, closing_columns, drop = FALSE]
     rownames(closing_df) <- respondent_ids
   }
-
   if (is.null(blocks_meta)) {
     block_ids <- unique(items_meta$block)
     blocks_meta <- data.frame(
@@ -341,7 +313,6 @@ parse_likert_survey <- function(data,
       stringsAsFactors = FALSE
     )
   }
-
   qdata <- list(
     type = "rating",
     meta = list(
@@ -357,10 +328,8 @@ parse_likert_survey <- function(data,
     rankings = as.data.frame(rank_mat),
     closing = closing_df
   )
-
   return(qdata)
 }
-
 #' @export
 likert_to_standardized <- function(item_scores, direction = "high_is_important") {
   if (direction == "high_is_competent") item_scores <- -item_scores
@@ -389,11 +358,9 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
 #   Intermediate – balanced, recognises review importance (C, D)
 #   Advanced – highest need for Bayesian/advanced (D, E)
 # ─────────────────────────────────────────────────────────────────────
-
 .default_items <- function() {
   build_item_meta()[, c("id", "block", "label_en")]
 }
-
 .default_criteria <- function() {
   tibble::tribble(
     ~id, ~label_en, ~type,
@@ -405,7 +372,6 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
     "CR6", "Practice relevance",          "max"
   )
 }
-
 .default_blocks <- function() {
   tibble::tribble(
     ~id, ~label_en, ~n_items,
@@ -416,11 +382,9 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
     "E", "Bayesian & Advanced Synthesis",            8L
   )
 }
-
 .default_item_variables <- function() {
   build_item_variables()
 }
-
 # MCDM baselines: 5 blocks x 6 criteria on 1-7 Likert
 # Each row = block (A-E), each col = criterion (CR1-CR6)
 .mcdm_baselines <- function() {
@@ -454,7 +418,6 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
     ), nrow = 5, byrow = TRUE)
   )
 }
-
 # Item-level importance baselines (1-7 Likert perceived importance)
 .item_priority_baselines <- function() {
   list(
@@ -481,7 +444,6 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
     )
   )
 }
-
 # Student-perceived need baselines (1-7 Likert self-assessed need)
 .student_need_baselines <- function() {
   list(
@@ -508,7 +470,6 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
     )
   )
 }
-
 .noisy_likert <- function(base_val, sd = 0.9, lo = 1L, hi = 7L) {
   vals <- round(rnorm(length(base_val), base_val, sd))
   as.integer(pmin(pmax(vals, lo), hi))
@@ -519,7 +480,6 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
   r[ok] <- rank(-x[ok], ties.method = "first")
   as.integer(r)
 }
-
 .make_within_block_ranks <- function(u, items) {
   out <- setNames(rep(NA_integer_, length(u)), names(u))
   for (blk in unique(items$block)) {
@@ -529,7 +489,6 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
   }
   out
 }
-
 .criteria_priority_baselines <- function(criteria_ids = paste0("CR", 1:6)) {
   bases <- .mcdm_baselines()
   lapply(bases, function(mat) {
@@ -539,7 +498,6 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
     v
   })
 }
-
 .generate_criteria_rank <- function(profile, criteria_ids, sd_noise = 0.25) {
   base <- .criteria_priority_baselines(criteria_ids)[[profile]]
   if (is.null(base)) stop("No criteria baseline found for profile: ", profile)
@@ -547,39 +505,32 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
   names(u) <- criteria_ids
   .make_rank_vector(u)
 }
-
 .generate_expert_u <- function(profile, items,
                                sd_person = 0.4, sd_block = 0.6,
                                sd_item = 0.5, sd_noise = 0.7) {
   base <- .item_priority_baselines()[[profile]][items$id]
   if (is.null(base)) stop("No item baseline found for profile: ", profile)
-
   person_shift <- rnorm(1, 0, sd_person)
   block_shift <- setNames(rnorm(length(unique(items$block)), 0, sd_block), unique(items$block))
   item_shift <- rnorm(length(base), 0, sd_item)
-
   u <- as.numeric(base) + person_shift + block_shift[items$block] + item_shift + rnorm(length(base), 0, sd_noise)
   names(u) <- items$id
   u
 }
-
 .generate_student_scores <- function(profile, items, scale_range = c(1, 7),
                                      sd_person = 0.6, sd_block = 0.7,
                                      sd_item = 0.5, sd_noise = 0.8) {
   base <- .student_need_baselines()[[profile]][items$id]
   if (is.null(base)) stop("No student baseline found for profile: ", profile)
-
   person <- rnorm(1, 0, sd_person)
   block <- setNames(rnorm(length(unique(items$block)), 0, sd_block), unique(items$block))
   item  <- rnorm(length(base), 0, sd_item)
-
   x <- as.numeric(base) + person + block[items$block] + item + rnorm(length(base), 0, sd_noise)
   x <- as.integer(pmin(pmax(round(x), scale_range[1]), scale_range[2]))
   names(x) <- items$id
   x
 }
 # ─── Generator 1: Expert survey (Track A — ranking + MCDM) ──────────
-
 #' @export
 generate_expert_testdata <- function(n_resp = 22, seed = 42,
                                      profile_counts = c(Biostatistician = 9, Clinician_Educator = 8, Methodologist = 5),
@@ -588,52 +539,40 @@ generate_expert_testdata <- function(n_resp = 22, seed = 42,
                                      sd_criteria = 0.25,
                                      sd_person = 0.4, sd_block = 0.6, sd_item = 0.5, sd_noise = 0.7) {
   set.seed(seed)
-
   items <- .default_items()
   criteria <- .default_criteria()
   blocks <- .default_blocks()
   item_vars <- .default_item_variables()
   mcdm_base <- .mcdm_baselines()
-
   profiles <- sample(rep(names(profile_counts), profile_counts))
   n_resp <- length(profiles)
   rids <- paste0("R", seq_len(n_resp))
-
   rankings_df <- data.frame(matrix(NA_integer_, n_resp, nrow(items)), row.names = rids)
   colnames(rankings_df) <- items$id
-
   crit_rank_df <- data.frame(matrix(NA_integer_, n_resp, nrow(criteria)), row.names = rids)
   colnames(crit_rank_df) <- criteria$id
-
   mcdm_array <- array(NA_integer_, dim = c(n_resp, nrow(blocks), nrow(criteria)),
                       dimnames = list(rids, blocks$id, criteria$id))
-
   for (i in seq_len(n_resp)) {
     prof <- profiles[i]
-
     u <- .generate_expert_u(
       profile = prof, items = items,
       sd_person = sd_person, sd_block = sd_block, sd_item = sd_item, sd_noise = sd_noise
     )
     rankings_df[i, ] <- .make_within_block_ranks(u, items)
-
     crit_rank_df[i, ] <- .generate_criteria_rank(prof, criteria$id, sd_noise = sd_criteria)
-
     bmat <- mcdm_base[[prof]]
     if (is.null(bmat)) stop("No MCDM baseline found for profile: ", prof)
-
     vals <- round(rnorm(length(bmat), mean = as.vector(bmat), sd = sd_mcdm))
     vals <- pmin(pmax(vals, 1L), 7L)
     mcdm_array[i, , ] <- matrix(as.integer(vals), nrow = nrow(blocks), ncol = nrow(criteria))
   }
-
   closing_df <- data.frame(
     expert_profile = profiles,
     department = sample(c("Biostatistics", "Epidemiology", "Clinical Medicine", "Public Health"),
                         n_resp, replace = TRUE, prob = c(.3, .25, .25, .2)),
     stringsAsFactors = FALSE, row.names = rids
   )
-
   list(
     type = "ranking",
     meta = list(
@@ -647,9 +586,7 @@ generate_expert_testdata <- function(n_resp = 22, seed = 42,
     .true_profiles = profiles
   )
 }
-
 # ─── Generator 2: Student survey (Track B — Likert ratings) ─────────
-
 #' @export
 generate_likert_testdata <- function(n_resp = 80, seed = 123,
                                      profile_counts = c(Novice = 35, Intermediate = 28, Advanced = 17),
@@ -659,34 +596,27 @@ generate_likert_testdata <- function(n_resp = 80, seed = 123,
                                      qsort_preset = "sym7_32",
                                      sd_person = 0.6, sd_block = 0.7, sd_item = 0.5, sd_noise = 0.8) {
   set.seed(seed)
-
   items <- .default_items()
   blocks <- .default_blocks()
   item_vars <- .default_item_variables()
-
   profiles <- sample(rep(names(profile_counts), profile_counts))
   n_resp <- length(profiles)
   rids <- paste0("R", seq_len(n_resp))
-
   item_mat <- matrix(NA_integer_, nrow = n_resp, ncol = nrow(items),
                      dimnames = list(rids, items$id))
-
   for (i in seq_len(n_resp)) {
     item_mat[i, ] <- .generate_student_scores(
       profile = profiles[i], items = items, scale_range = scale_range,
       sd_person = sd_person, sd_block = sd_block, sd_item = sd_item, sd_noise = sd_noise
     )
   }
-
   closing_df <- data.frame(
     student_profile = profiles,
     year_of_study = sample(1:5, n_resp, replace = TRUE, prob = c(.25, .25, .2, .15, .15)),
     stringsAsFactors = FALSE, row.names = rids
   )
-
   raw_df <- as.data.frame(item_mat)
   raw_df <- cbind(raw_df, closing_df)
-
   qdata <- parse_likert_survey(
     data = raw_df,
     items_meta = items,
@@ -700,15 +630,12 @@ generate_likert_testdata <- function(n_resp = 80, seed = 123,
     closing_columns = c("student_profile", "year_of_study"),
     item_variables = item_vars
   )
-
   qdata$.true_profiles <- profiles
   qdata
 }
-
 # ─── Generator 3: Small expert panel (edge-case test) ────────────────
 # Smaller sample, asymmetric preset, some missing data.
 # Tests robustness of pipeline under non-ideal conditions.
-
 #' @export
 generate_edge_case_testdata <- function(n_resp = 10, seed = 999,
                                         profile_counts = c(Biostatistician = 4, Clinician_Educator = 4, Methodologist = 2),
@@ -718,55 +645,43 @@ generate_edge_case_testdata <- function(n_resp = 10, seed = 999,
                                         sd_criteria = 0.45,
                                         sd_person = 0.6, sd_block = 0.9, sd_item = 0.7, sd_noise = 1.0) {
   set.seed(seed)
-
   items <- .default_items()
   criteria <- .default_criteria()
   blocks <- .default_blocks()
   item_vars <- .default_item_variables()
   mcdm_base <- .mcdm_baselines()
-
   profiles <- sample(rep(names(profile_counts), profile_counts))
   n_resp <- length(profiles)
   rids <- paste0("R", seq_len(n_resp))
-
   rankings_df <- data.frame(matrix(NA_integer_, n_resp, nrow(items)), row.names = rids)
   colnames(rankings_df) <- items$id
-
   crit_rank_df <- data.frame(matrix(NA_integer_, n_resp, nrow(criteria)), row.names = rids)
   colnames(crit_rank_df) <- criteria$id
-
   mcdm_array <- array(NA_integer_, dim = c(n_resp, nrow(blocks), nrow(criteria)),
                       dimnames = list(rids, blocks$id, criteria$id))
-
   for (i in seq_len(n_resp)) {
     prof <- profiles[i]
-
     u <- .generate_expert_u(
       profile = prof, items = items,
       sd_person = sd_person, sd_block = sd_block, sd_item = sd_item, sd_noise = sd_noise
     )
     rankings_df[i, ] <- .make_within_block_ranks(u, items)
-
     crit_rank_df[i, ] <- .generate_criteria_rank(prof, criteria$id, sd_noise = sd_criteria)
-
     bmat <- mcdm_base[[prof]]
     vals <- round(rnorm(length(bmat), mean = as.vector(bmat), sd = sd_mcdm))
     vals <- pmin(pmax(vals, 1L), 7L)
     mcdm_array[i, , ] <- matrix(as.integer(vals), nrow = nrow(blocks), ncol = nrow(criteria))
   }
-
   if (missing_rate > 0) {
     n_cells <- prod(dim(mcdm_array))
     n_missing <- round(n_cells * missing_rate)
     miss_idx <- sample(n_cells, n_missing)
     mcdm_array[miss_idx] <- NA_integer_
   }
-
   closing_df <- data.frame(
     expert_profile = profiles,
     stringsAsFactors = FALSE, row.names = rids
   )
-
   list(
     type = "ranking",
     meta = list(
@@ -780,25 +695,19 @@ generate_edge_case_testdata <- function(n_resp = 10, seed = 999,
     .true_profiles = profiles
   )
 }
-
 # 04_blom_transform.R
-
 #' @export
 blom_transform <- function(rankings, items_meta) {
   stopifnot(ncol(rankings) == nrow(items_meta))
   stopifnot(all(c("id", "block") %in% colnames(items_meta)))
-
   n_resp <- nrow(rankings)
   n_items <- ncol(rankings)
   z_mat <- matrix(NA_real_, nrow = n_resp, ncol = n_items,
                   dimnames = list(rownames(rankings), items_meta$id))
-
   blocks <- unique(items_meta$block)
-
   for (b in blocks) {
     block_mask <- items_meta$block == b
     n_g <- sum(block_mask)
-
     for (r in seq_len(n_resp)) {
       ranks <- as.numeric(rankings[r, block_mask])
       if (all(is.na(ranks))) next
@@ -808,31 +717,25 @@ blom_transform <- function(rankings, items_meta) {
       z_mat[r, block_mask] <- qnorm(p)
     }
   }
-
   return(z_mat)
 }
-
 #' @export
 blom_within_block <- function(rankings, items_meta) {
   blom_transform(rankings, items_meta)
 }
-
 #' @export
 blom_global <- function(rankings, items_meta) {
   meta_global <- items_meta
   meta_global$block <- "ALL"
   blom_transform(rankings, meta_global)
 }
-
 #' @export
 blom_auto <- function(qdata) {
   if (qdata$type == "ranking") {
     return(blom_within_block(qdata$rankings, qdata$meta$items))
   }
-
   scope <- qdata$meta$rank_scope
   if (is.null(scope)) scope <- "global"
-
   if (scope == "global") {
     return(blom_global(qdata$rankings, qdata$meta$items))
   } else {
@@ -840,16 +743,13 @@ blom_auto <- function(qdata) {
   }
 }
 # 05_q_core.R
-
 # 1. ENVIRONMENT FIX: Use an environment for presets so it is mutable
 .qsort_presets <- new.env(parent = emptyenv())
-
 # Populate defaults
 assign("sym7_32", c("-3" = 2L, "-2" = 4L, "-1" = 6L, "0" = 8L, "1" = 6L, "2" = 4L, "3" = 2L), envir = .qsort_presets)
 assign("sym5_32", c("-2" = 4L, "-1" = 8L, "0" = 8L, "1" = 8L, "2" = 4L), envir = .qsort_presets)
 assign("sym9_32", c("-4" = 1L, "-3" = 2L, "-2" = 4L, "-1" = 6L, "0" = 6L, "1" = 6L, "2" = 4L, "3" = 2L, "4" = 1L), envir = .qsort_presets)
 assign("asym5_32", c("-2" = 3L, "-1" = 6L, "0" = 10L, "1" = 8L, "2" = 5L), envir = .qsort_presets)
-
 #' @export
 get_qsort_preset <- function(preset_name) {
   if (exists(preset_name, envir = .qsort_presets)) {
@@ -857,51 +757,39 @@ get_qsort_preset <- function(preset_name) {
   }
   stop("Unknown preset: ", preset_name, ". Available: ", paste(ls(envir = .qsort_presets), collapse = ", "))
 }
-
 #' @export
 register_qsort_preset <- function(name, counts) {
   stopifnot(is.numeric(counts))
   stopifnot(!is.null(names(counts)))
-
   # FIX: as.integer() strips names by default. We must restore them.
   counts_int <- setNames(as.integer(counts), names(counts))
-
   assign(name, counts_int, envir = .qsort_presets)
 }
-
 #' @export
 is_symmetric_counts <- function(counts) {
   # Sort labels descending to check palindromic structure
   labels_num <- as.integer(names(counts))
   if (length(labels_num) == 0) return(FALSE)
-
   labels_sorted <- sort(labels_num, decreasing = TRUE)
   counts_sorted <- as.integer(counts[as.character(labels_sorted)])
   identical(counts_sorted, rev(counts_sorted))
 }
-
 #' @export
 reconstruct_qsort <- function(scores, counts = NULL, preset = "sym7_32", force_symmetric = FALSE) {
   if (is.null(counts)) counts <- get_qsort_preset(preset)
-
   # Robustly sort labels descending (highest score -> highest label)
   labels_num <- as.integer(names(counts))
-
   # Safety check: if names are missing, fail fast instead of producing 0s
   if (length(labels_num) == 0) stop("Counts vector must have named levels (e.g., '2', '1').")
-
   labels_sorted <- sort(labels_num, decreasing = TRUE)
   counts_sorted <- counts[as.character(labels_sorted)]
-
   if (force_symmetric) {
     if (!identical(as.integer(counts_sorted), as.integer(rev(counts_sorted)))) {
       stop("force_symmetric=TRUE but counts are not palindromic: ", paste(counts_sorted, collapse = ","))
     }
   }
-
   # Determine type based on actual symmetry of the counts provided
   is_sym <- identical(as.integer(counts_sorted), as.integer(rev(counts_sorted)))
-
   assign_one <- function(x) {
     n <- length(x)
     if (sum(counts) != n) stop("sum(counts)=", sum(counts), " but length(scores)=", n)
@@ -922,7 +810,6 @@ reconstruct_qsort <- function(scores, counts = NULL, preset = "sym7_32", force_s
     }
     q
   }
-
   if (is.matrix(scores) || is.data.frame(scores)) {
     scores <- as.matrix(scores)
     rn <- rownames(scores)
@@ -940,21 +827,17 @@ reconstruct_qsort <- function(scores, counts = NULL, preset = "sym7_32", force_s
     return(out)
   }
 }
-
 #' @export
 q_dominance <- function(scores, variables, isfs = FALSE) {
   scores <- as.matrix(scores)
   variables <- as.data.frame(variables)
   if (nrow(variables) != nrow(scores)) stop("variables and scores must have same number of rows (items).")
-
   for (i in seq_len(ncol(variables))) variables[, i] <- as.numeric(as.factor(variables[, i]))
-
   n_vars <- ncol(variables)
   n_cols <- ncol(scores)
   PD <- matrix(0, nrow = n_vars, ncol = n_cols)
   WDv <- matrix(0, nrow = n_vars, ncol = n_cols)
   max_poss4var <- rep(0, n_vars)
-
   for (i in seq_len(n_cols)) {
     for (u in seq_len(n_vars)) {
       n_levels <- max(variables[, u])
@@ -972,20 +855,16 @@ q_dominance <- function(scores, variables, isfs = FALSE) {
       max_poss4var[u] <- max_poss
     }
   }
-
   CSD <- WDv * mean(max_poss4var)
   col_sums <- colSums(WDv)
   for (i in seq_len(n_cols)) {
     if (col_sums[i] > 0) PD[, i] <- WDv[, i] / col_sums[i]
   }
-
   rownames(PD) <- colnames(variables)
   rownames(CSD) <- colnames(variables)
-
   if (isfs) return(list(ComparableScoreDifference = CSD, ProportionsOfDominance = PD))
   else return(t(PD))
 }
-
 #' @export
 block_dominance <- function(z_scores, items_meta, additional_vars = NULL) {
   vars_df <- data.frame(block = items_meta$block, stringsAsFactors = FALSE)
@@ -1000,25 +879,20 @@ block_dominance <- function(z_scores, items_meta, additional_vars = NULL) {
   rownames(result) <- rownames(z_scores)
   return(result)
 }
-
 #' @export
 q_factor_analysis <- function(data, nfactors = 3, rotation = "varimax", input_type = "z") {
   if (!requireNamespace("qmethod", quietly = TRUE)) stop("Package 'qmethod' required.")
-
   if (input_type == "grid") {
     warning("input_type='grid' reduces information. Prefer input_type='z' for factor extraction.")
   }
-
   data_for_qmethod <- t(as.matrix(data))
   n_resp <- ncol(data_for_qmethod)
-
   # SMALL SAMPLE FIX
   if (nfactors >= n_resp) {
     new_n <- max(1, n_resp - 1)
     warning("Sample size (", n_resp, ") too small for ", nfactors, " factors. Reducing to ", new_n, ".")
     nfactors <- new_n
   }
-
   # EDGE CASE: N=1
   if (n_resp == 1 || nfactors < 1) {
     return(list(
@@ -1028,9 +902,7 @@ q_factor_analysis <- function(data, nfactors = 3, rotation = "varimax", input_ty
       factor_scores = matrix(data_for_qmethod, ncol = 1, dimnames = list(rownames(data_for_qmethod), "f1"))
     ))
   }
-
   result <- qmethod::qmethod(data_for_qmethod, nfactors = nfactors, rotation = rotation)
-
   flagged <- result$flagged
   assignments <- rep(0L, nrow(flagged))
   for (i in seq_len(nrow(flagged))) {
@@ -1038,7 +910,6 @@ q_factor_analysis <- function(data, nfactors = 3, rotation = "varimax", input_ty
     if (length(loaded_on) == 1) assignments[i] <- loaded_on
   }
   names(assignments) <- rownames(flagged)
-
   return(list(
     qmethod_out = result,
     loadings = result$loa,
@@ -1046,7 +917,6 @@ q_factor_analysis <- function(data, nfactors = 3, rotation = "varimax", input_ty
     factor_scores = result$zsc_n
   ))
 }
-
 #' @export
 reconstruct_factor_arrays <- function(q_result, counts = NULL, preset = "sym7_32") {
   fs <- q_result$factor_scores
@@ -1058,17 +928,13 @@ reconstruct_factor_arrays <- function(q_result, counts = NULL, preset = "sym7_32
   }
   return(arrays)
 }
-
 #' @export
 test_overall_preference <- function(z_scores, items_meta, counts = NULL, preset = "sym7_32") {
   if (!requireNamespace("ordinal", quietly = TRUE)) stop("Package 'ordinal' required.")
-
   # Use force_symmetric=FALSE to allow running this on asymmetric grids if user insists
   qgrid <- reconstruct_qsort(z_scores, counts = counts, preset = preset, force_symmetric = FALSE)
-
   if (is.null(counts)) counts <- get_qsort_preset(preset)
   labels <- sort(as.integer(names(counts)), decreasing = FALSE)
-
   n_resp <- nrow(qgrid)
   long_data <- data.frame(
     respondent = rep(seq_len(n_resp), each = ncol(qgrid)),
@@ -1079,7 +945,6 @@ test_overall_preference <- function(z_scores, items_meta, counts = NULL, preset 
   )
   long_data$Score_Ordinal <- ordered(long_data$qsort_level, levels = labels)
   long_data$block <- factor(long_data$block)
-
   # Robust CLM execution
   model <- tryCatch({
     ordinal::clm(Score_Ordinal ~ block, data = long_data)
@@ -1087,9 +952,7 @@ test_overall_preference <- function(z_scores, items_meta, counts = NULL, preset 
     warning("Ordinal regression (clm) failed: ", e$message, ". Returning NULL model.")
     return(NULL)
   })
-
   block_means <- tapply(long_data$qsort_level, long_data$block, mean)
-
   return(list(
     model = model,
     summary = if (!is.null(model)) summary(model) else NULL,
@@ -1099,7 +962,6 @@ test_overall_preference <- function(z_scores, items_meta, counts = NULL, preset 
   ))
 }
 # 06_q_mcdm_bridge.R
-
 #' @export
 rank_to_blom_weights <- function(rank_vector) {
   rv <- as.integer(rank_vector)
@@ -1112,7 +974,6 @@ rank_to_blom_weights <- function(rank_vector) {
   names(w) <- names(rank_vector)
   w
 }
-
 #' @export
 rank_to_bwm_vectors <- function(rank_vector) {
   rv <- as.integer(rank_vector)
@@ -1142,7 +1003,6 @@ rank_to_bwm_vectors <- function(rank_vector) {
     criteria_names = names(rank_vector)
   )
 }
-
 .get_objective_weights_from_name <- function(method, fuzzy_mat, criteria_types) {
   m <- tolower(method[1])
   if (m == "equal") return(weights_equal(fuzzy_mat))
@@ -1157,13 +1017,11 @@ rank_to_bwm_vectors <- function(rank_vector) {
   if (m == "idocriw") return(weights_idocriw(fuzzy_mat, criteria_types))
   stop("Unknown objective weight method: ", method)
 }
-
 #' @export
 normalize_criteria_types <- function(criteria_types) {
   x <- tolower(as.character(criteria_types))
   ifelse(grepl("min", x) & !grepl("max", x), "min", "max")
 }
-
 #' @export
 get_criteria_weights <- function(criteria_rank_mat, criteria_meta, method = "blom", calculate_bwm_fn = NULL) {
   criteria_rank_mat <- as.matrix(criteria_rank_mat)
@@ -1217,7 +1075,6 @@ get_criteria_weights <- function(criteria_rank_mat, criteria_meta, method = "blo
   }
   stop("Unknown criteria weighting method: ", method)
 }
-
 #' @export
 compare_weight_methods <- function(criteria_rank_mat, criteria_meta, methods = c("blom", "equal"), calculate_bwm_fn = NULL) {
   out <- data.frame(criterion = criteria_meta$id, stringsAsFactors = FALSE)
@@ -1230,7 +1087,6 @@ compare_weight_methods <- function(criteria_rank_mat, criteria_meta, methods = c
   }
   out
 }
-
 #' @export
 compare_objective_weight_methods <- function(fuzzy_mat, criteria_types, criteria_meta = NULL,
                                              methods = c("entropy", "critic", "std", "gini")) {
@@ -1246,7 +1102,6 @@ compare_objective_weight_methods <- function(fuzzy_mat, criteria_types, criteria
   }
   out
 }
-
 #' @export
 combine_weights <- function(w1, w2, method = "multiplicative") {
   stopifnot(length(w1) == length(w2))
@@ -1261,7 +1116,6 @@ combine_weights <- function(w1, w2, method = "multiplicative") {
   names(w) <- names(w1)
   w
 }
-
 #' @export
 likert_to_tfn <- function(mcdm_array) {
   dims <- dim(mcdm_array)
@@ -1275,7 +1129,6 @@ likert_to_tfn <- function(mcdm_array) {
   }
   result
 }
-
 #' @export
 aggregate_tfn <- function(tfn_array) {
   n_blocks <- dim(tfn_array)[2]
@@ -1304,14 +1157,12 @@ aggregate_tfn <- function(tfn_array) {
   attr(result, "criteria_names") <- crit_names
   result
 }
-
 #' @export
 prepare_block_mcdm <- function(qdata) {
   stopifnot(!is.null(qdata$mcdm))
   tfn_4d <- likert_to_tfn(qdata$mcdm)
   aggregate_tfn(tfn_4d)
 }
-
 #' @export
 scores_to_block_weights <- function(block_scores, invert = FALSE) {
   bs <- as.numeric(block_scores)
@@ -1321,7 +1172,6 @@ scores_to_block_weights <- function(block_scores, invert = FALSE) {
   names(w) <- names(block_scores)
   w
 }
-
 #' @export
 integrate_q_mcdm <- function(z_scores, block_weights, items_meta) {
   z_scores <- as.matrix(z_scores)
@@ -1336,13 +1186,11 @@ integrate_q_mcdm <- function(z_scores, block_weights, items_meta) {
   }
   out
 }
-
 #' @export
 mcdm_adapter_topsis <- function(fuzzy_mat, weights, criteria_types) {
   res <- fuzzy_topsis(fuzzy_mat, criteria_types, weights = weights)
   setNames(res$results$Score, res$results$Alternative)
 }
-
 #' @export
 mcdm_adapter_vikor <- function(fuzzy_mat, weights, criteria_types, v = 0.5) {
   res <- fuzzy_vikor(fuzzy_mat, criteria_types, v = v, weights = weights)
@@ -1350,36 +1198,29 @@ mcdm_adapter_vikor <- function(fuzzy_mat, weights, criteria_types, v = 0.5) {
   inv <- max(q_vals, na.rm = TRUE) - q_vals
   setNames(inv, res$results$Alternative)
 }
-
 #' @export
 mcdm_adapter_waspas <- function(fuzzy_mat, weights, criteria_types, lambda = 0.5) {
   res <- fuzzy_waspas(fuzzy_mat, criteria_types, lambda = lambda, weights = weights)
   setNames(res$results$Score, res$results$Alternative)
 }
-
 #' @export
 mcdm_adapter_promethee <- function(fuzzy_mat, weights, preference_params) {
   res <- fuzzy_promethee(fuzzy_mat, preference_params, weights = weights)
   setNames(res$results$Phi_Net, res$results$Alternative)
 }
-
 # Null-coalescing operator (define once; in package use 00_utils.R or rely on R >= 4.4 base)
 `%||%` <- function(x, y) if (is.null(x)) y else x
-
 # 07_group_mcdm.R
-
 #' @export
 assign_groups <- function(qdata, method = "qfactor",
                           nfactors = 3, demo_col = NULL,
                           k = 3, custom_groups = NULL,
                           cluster_on = "z_scores", m = 2.0,
                           q_result = NULL) {
-
   rankings <- qdata$rankings
   n_resp <- nrow(rankings)
   resp_ids <- rownames(rankings)
   if (is.null(resp_ids)) resp_ids <- paste0("R", seq_len(n_resp))
-
   switch(method,
          "qfactor" = {
            z_scores <- blom_auto(qdata)
@@ -1436,11 +1277,9 @@ assign_groups <- function(qdata, method = "qfactor",
          stop(paste("Unknown method:", method))
   )
 }
-
 .get_cluster_matrix <- function(qdata, cluster_on, q_result = NULL) {
   resp_ids <- rownames(qdata$rankings)
   n_resp <- nrow(qdata$rankings)
-
   if (cluster_on == "z_scores") {
     mat <- blom_auto(qdata)
   } else if (cluster_on == "mcdm") {
@@ -1454,28 +1293,23 @@ assign_groups <- function(qdata, method = "qfactor",
   } else {
     stop("cluster_on must be 'z_scores', 'mcdm', or 'loadings'.")
   }
-
   for (j in seq_len(ncol(mat))) {
     nas <- is.na(mat[, j])
     if (any(nas)) mat[nas, j] <- median(mat[!nas, j], na.rm = TRUE)
   }
   return(mat)
 }
-
 #' @export
 fcm_diagnostics <- function(groups) {
   membership <- attr(groups, "membership")
   if (is.null(membership)) stop("No membership matrix found. Use method='fcm' in assign_groups().")
-
   n_resp <- nrow(membership)
   k <- ncol(membership)
-
   entropy <- -rowSums(membership * log(membership + 1e-15))
   max_membership <- apply(membership, 1, max)
   boundary <- which(max_membership < 0.6)
   pc <- mean(rowSums(membership^2))
   pe <- -mean(rowSums(membership * log(membership + 1e-15)))
-
   return(list(
     membership = membership,
     entropy = entropy,
@@ -1489,12 +1323,10 @@ fcm_diagnostics <- function(groups) {
     centroids = attr(groups, "centroids")
   ))
 }
-
 #' @export
 fcm_vs_qfactor <- function(fcm_groups, qfactor_groups) {
   valid <- !is.na(fcm_groups) & !is.na(qfactor_groups)
   if (sum(valid) < 3) return(list(rand_index = NA, agreement = NA))
-
   f <- as.integer(as.factor(fcm_groups[valid]))
   q <- as.integer(as.factor(qfactor_groups[valid]))
   n <- length(f)
@@ -1511,33 +1343,73 @@ fcm_vs_qfactor <- function(fcm_groups, qfactor_groups) {
   }
   rand <- (a + d) / (a + b + c_val + d)
   tab <- table(fcm_groups[valid], qfactor_groups[valid])
-
   return(list(
     rand_index = round(rand, 4),
     contingency_table = tab,
     agreement = round(sum(apply(tab, 1, max)) / sum(valid), 4)
   ))
 }
-
 #' @export
 prepare_group_mcdm <- function(qdata, groups, structure = "full",
-                               criteria_weights = NULL) {
+                               criteria_weights = NULL,
+                               membership = NULL) {
   valid <- !is.na(groups)
   groups_valid <- groups[valid]
   mcdm_valid <- qdata$mcdm[valid, , , drop = FALSE]
   group_labels <- sort(unique(groups_valid))
   n_groups <- length(group_labels)
+  use_weighted <- !is.null(membership)
+  if (use_weighted) {
+    membership <- membership[valid, , drop = FALSE]
+    if (ncol(membership) != n_groups) {
+      warning("Membership columns (", ncol(membership), ") != n_groups (", n_groups,
+              "). Falling back to hard assignment.")
+      use_weighted <- FALSE
+    }
+  }
   gmean <- function(x) {
     x <- x[!is.na(x) & x > 0]
     if (length(x) == 0) return(NA_real_)
     exp(mean(log(x)))
+  }
+  # Membership-weighted geometric mean: exp(sum(w*log(x)) / sum(w))
+  wt_gmean <- function(x, w) {
+    ok <- !is.na(x) & x > 0 & !is.na(w) & w > 0
+    if (sum(ok) == 0) return(NA_real_)
+    exp(sum(w[ok] * log(x[ok])) / sum(w[ok]))
+  }
+  # Membership-weighted quantile (linear interpolation)
+  wt_quantile <- function(x, w, prob) {
+    ok <- !is.na(x) & !is.na(w) & w > 0
+    if (sum(ok) == 0) return(NA_real_)
+    x <- x[ok]; w <- w[ok]
+    ord <- order(x)
+    x <- x[ord]; w <- w[ord]
+    cum_w <- cumsum(w) / sum(w)
+    approx(cum_w, x, xout = prob, rule = 2)$y
   }
   block_names <- dimnames(qdata$mcdm)[[2]]
   crit_names <- dimnames(qdata$mcdm)[[3]]
   n_blocks <- length(block_names); n_crit <- length(crit_names)
   tfn_table <- matrix(c(1,1,2, 1,2,3, 2,3,4, 3,4,5, 4,5,6, 5,6,7, 6,7,7),
                       nrow = 7, ncol = 3, byrow = TRUE)
-
+  # Helper: aggregate one cell (block x criterion) into (l, m, u) TFN
+  .agg_cell <- function(raw_vals, weights = NULL) {
+    ok <- !is.na(raw_vals)
+    if (sum(ok) == 0) return(c(NA_real_, NA_real_, NA_real_))
+    vals <- raw_vals[ok]
+    l_vals <- tfn_table[vals, 1]
+    m_vals <- tfn_table[vals, 2]
+    u_vals <- tfn_table[vals, 3]
+    if (is.null(weights)) {
+      c(min(l_vals), gmean(m_vals), max(u_vals))
+    } else {
+      w <- weights[ok]
+      c(wt_quantile(l_vals, w, 0.05),
+        wt_gmean(m_vals, w),
+        wt_quantile(u_vals, w, 0.95))
+    }
+  }
   if (structure == "full") {
     n_cols <- n_blocks * n_crit
     col_labels <- character(n_cols)
@@ -1548,13 +1420,17 @@ prepare_group_mcdm <- function(qdata, groups, structure = "full",
         idx <- idx + 1
         col_labels[idx] <- paste0(block_names[b], "_", crit_names[cr])
         for (g in seq_len(n_groups)) {
-          mask <- groups_valid == group_labels[g]
-          vals <- mcdm_valid[mask, b, cr]; vals <- vals[!is.na(vals)]
-          if (length(vals) == 0) next
+          if (use_weighted) {
+            raw_vals <- mcdm_valid[, b, cr]
+            wts <- membership[, g]
+            triplet <- .agg_cell(raw_vals, weights = wts)
+          } else {
+            mask <- groups_valid == group_labels[g]
+            raw_vals <- mcdm_valid[mask, b, cr]
+            triplet <- .agg_cell(raw_vals)
+          }
           cidx <- (idx - 1) * 3 + 1
-          fuzzy_mat[g, cidx]     <- min(tfn_table[vals, 1])
-          fuzzy_mat[g, cidx + 1] <- gmean(tfn_table[vals, 2])
-          fuzzy_mat[g, cidx + 2] <- max(tfn_table[vals, 3])
+          fuzzy_mat[g, cidx:(cidx + 2)] <- triplet
         }
       }
     }
@@ -1564,13 +1440,17 @@ prepare_group_mcdm <- function(qdata, groups, structure = "full",
     fuzzy_mat <- matrix(NA_real_, nrow = n_groups, ncol = n_crit * 3)
     for (cr in seq_len(n_crit)) {
       for (g in seq_len(n_groups)) {
-        mask <- groups_valid == group_labels[g]
-        vals <- as.vector(mcdm_valid[mask, , cr]); vals <- vals[!is.na(vals)]
-        if (length(vals) == 0) next
+        if (use_weighted) {
+          raw_vals <- as.vector(mcdm_valid[, , cr])
+          wts <- rep(membership[, g], times = n_blocks)
+          triplet <- .agg_cell(raw_vals, weights = wts)
+        } else {
+          mask <- groups_valid == group_labels[g]
+          raw_vals <- as.vector(mcdm_valid[mask, , cr])
+          triplet <- .agg_cell(raw_vals)
+        }
         cidx <- (cr - 1) * 3 + 1
-        fuzzy_mat[g, cidx]     <- min(tfn_table[vals, 1])
-        fuzzy_mat[g, cidx + 1] <- gmean(tfn_table[vals, 2])
-        fuzzy_mat[g, cidx + 2] <- max(tfn_table[vals, 3])
+        fuzzy_mat[g, cidx:(cidx + 2)] <- triplet
       }
     }
     rownames(fuzzy_mat) <- group_labels
@@ -1580,14 +1460,18 @@ prepare_group_mcdm <- function(qdata, groups, structure = "full",
     fuzzy_mat <- matrix(NA_real_, nrow = n_groups, ncol = n_blocks * 3)
     for (b in seq_len(n_blocks)) {
       for (g in seq_len(n_groups)) {
-        mask <- groups_valid == group_labels[g]
         l_agg <- m_agg <- u_agg <- numeric(n_crit)
         for (cr in seq_len(n_crit)) {
-          vals <- mcdm_valid[mask, b, cr]; vals <- vals[!is.na(vals)]
-          if (length(vals) == 0) { l_agg[cr] <- m_agg[cr] <- u_agg[cr] <- NA; next }
-          l_agg[cr] <- min(tfn_table[vals, 1])
-          m_agg[cr] <- gmean(tfn_table[vals, 2])
-          u_agg[cr] <- max(tfn_table[vals, 3])
+          if (use_weighted) {
+            raw_vals <- mcdm_valid[, b, cr]
+            wts <- membership[, g]
+            triplet <- .agg_cell(raw_vals, weights = wts)
+          } else {
+            mask <- groups_valid == group_labels[g]
+            raw_vals <- mcdm_valid[mask, b, cr]
+            triplet <- .agg_cell(raw_vals)
+          }
+          l_agg[cr] <- triplet[1]; m_agg[cr] <- triplet[2]; u_agg[cr] <- triplet[3]
         }
         cidx <- (b - 1) * 3 + 1
         fuzzy_mat[g, cidx]     <- sum(l_agg * criteria_weights, na.rm = TRUE)
@@ -1603,9 +1487,9 @@ prepare_group_mcdm <- function(qdata, groups, structure = "full",
   group_sizes <- table(groups_valid)[group_labels]
   attr(fuzzy_mat, "group_sizes") <- as.integer(group_sizes)
   attr(fuzzy_mat, "structure") <- structure
+  attr(fuzzy_mat, "aggregation") <- if (use_weighted) "membership_weighted" else "hard"
   return(fuzzy_mat)
 }
-
 #' @export
 group_profile_summary <- function(qdata, groups, z_scores = NULL) {
   valid <- !is.na(groups)
@@ -1616,7 +1500,6 @@ group_profile_summary <- function(qdata, groups, z_scores = NULL) {
   for (grp in group_labels) {
     mask <- groups_valid == grp
     prof <- list(group = grp, n = sum(mask))
-
     if (has_mcdm) {
       mcdm_sub <- qdata$mcdm[valid, , , drop = FALSE][mask, , , drop = FALSE]
       mcdm_means <- apply(mcdm_sub, c(2, 3), mean, na.rm = TRUE)
@@ -1628,7 +1511,6 @@ group_profile_summary <- function(qdata, groups, z_scores = NULL) {
       crit_rank_sub <- as.matrix(qdata$criteria_rank[valid, , drop = FALSE][mask, , drop = FALSE])
       prof$mean_criteria_ranking <- sort(colMeans(crit_rank_sub, na.rm = TRUE))
     }
-
     if (!is.null(z_scores)) {
       z_sub <- z_scores[valid, , drop = FALSE][mask, , drop = FALSE]
       prof$q_profile <- colMeans(z_sub, na.rm = TRUE)
@@ -1637,7 +1519,6 @@ group_profile_summary <- function(qdata, groups, z_scores = NULL) {
   }
   return(profiles)
 }
-
 #' @export
 group_pyramids <- function(qdata, groups, weight_method = "blom",
                            mcdm_fn = NULL, qsort_preset = NULL) {
@@ -1646,9 +1527,7 @@ group_pyramids <- function(qdata, groups, weight_method = "blom",
   valid <- !is.na(groups)
   group_labels <- sort(unique(groups[valid]))
   result <- list()
-
   has_mcdm <- !is.null(qdata$criteria_rank) && !is.null(qdata$mcdm)
-
   for (grp in group_labels) {
     mask <- which(valid & groups == grp)
     qdata_grp <- list(
@@ -1664,13 +1543,11 @@ group_pyramids <- function(qdata, groups, weight_method = "blom",
     if (!is.null(qdata$item_scores)) {
       qdata_grp$item_scores <- qdata$item_scores[mask, , drop = FALSE]
     }
-
     pipeline <- run_qmccm_pipeline(qdata_grp, criteria_weight_method = weight_method,
                                    qsort_preset = qsort_preset)
     mean_z <- colMeans(pipeline$z_scores, na.rm = TRUE)
     s_star_mean <- mean_z * pipeline$block_weights[items_meta$block]
     qgrid <- reconstruct_qsort(s_star_mean, preset = qsort_preset, force_symmetric = TRUE)
-
     result[[grp]] <- list(
       qgrid = qgrid,
       block_weights = pipeline$block_weights,
@@ -1681,24 +1558,25 @@ group_pyramids <- function(qdata, groups, weight_method = "blom",
   }
   return(result)
 }
-
 #' @export
 run_group_comparison <- function(qdata, group_method = "qfactor",
                                  group_params = list(nfactors = 3),
                                  weight_method = "blom", mcdm_fn = NULL,
-                                 qsort_preset = NULL) {
+                                 qsort_preset = NULL,
+                                 fcm_assignment = "hard") {
   groups <- do.call(assign_groups, c(list(qdata = qdata, method = group_method), group_params))
   z_scores <- blom_auto(qdata)
   profiles <- group_profile_summary(qdata, groups, z_scores = z_scores)
-
   fuzzy_mat <- NULL
   if (!is.null(qdata$mcdm)) {
-    fuzzy_mat <- prepare_group_mcdm(qdata, groups, structure = "full")
+    mem <- NULL
+    if (group_method == "fcm" && fcm_assignment == "weighted" && !is.null(attr(groups, "membership"))) {
+      mem <- attr(groups, "membership")
+    }
+    fuzzy_mat <- prepare_group_mcdm(qdata, groups, structure = "full", membership = mem)
   }
-
   pyramids <- group_pyramids(qdata, groups, weight_method = weight_method,
                              mcdm_fn = mcdm_fn, qsort_preset = qsort_preset)
-
   group_labels <- names(pyramids)
   n_grp <- length(group_labels)
   divergence <- NULL
@@ -1712,22 +1590,19 @@ run_group_comparison <- function(qdata, group_method = "qfactor",
       consensus_items = sort(item_var)[1:min(10, length(item_var))]
     )
   }
-
   fcm_diag <- NULL
   if (group_method == "fcm" && !is.null(attr(groups, "membership"))) {
     fcm_diag <- fcm_diagnostics(groups)
   }
-
   return(list(
     groups = groups, group_labels = sort(unique(groups[!is.na(groups)])),
     fuzzy_matrix = fuzzy_mat, profiles = profiles,
     pyramids = pyramids, divergence = divergence,
-    fcm_diagnostics = fcm_diag
+    fcm_diagnostics = fcm_diag,
+    fcm_assignment = if (group_method == "fcm") fcm_assignment else NULL
   ))
 }
-
 # 08_fuzzy_mcdm.R
-
 .defuzzify_matrix <- function(decision_mat) {
   n_rows <- nrow(decision_mat)
   n_crit <- ncol(decision_mat) / 3
@@ -1740,7 +1615,6 @@ run_group_comparison <- function(qdata, group_method = "qfactor",
     colnames(crisp_mat) <- attr(decision_mat, "criteria_names")
   return(crisp_mat)
 }
-
 .normalize_matrix <- function(matrix, method_fun, criteria_types) {
   nmatrix <- matrix
   for (j in 1:ncol(matrix)) {
@@ -1749,39 +1623,32 @@ run_group_comparison <- function(qdata, group_method = "qfactor",
   }
   return(nmatrix)
 }
-
 norm_minmax <- function(x, type = "max") {
   if (min(x) == max(x)) return(rep(1, length(x)))
   if (type == "min") return((max(x) - x) / (max(x) - min(x)))
   return((x - min(x)) / (max(x) - min(x)))
 }
-
 norm_sum <- function(x, type = "max") {
   if (type == "min") { inv_x <- 1 / x; return(inv_x / sum(inv_x)) }
   return(x / sum(x))
 }
-
 norm_vector <- function(x, type = "max") {
   denom <- sqrt(sum(x^2))
   if (type == "min") return(1 - (x / denom))
   return(x / denom)
 }
-
 #' @export
 weights_equal <- function(decision_mat) rep(1 / (ncol(decision_mat) / 3), ncol(decision_mat) / 3)
-
 #' @export
 weights_std_dev <- function(decision_mat) {
   mat <- .defuzzify_matrix(decision_mat); std <- apply(mat, 2, sd); std / sum(std)
 }
-
 #' @export
 weights_variance <- function(decision_mat) {
   mat <- .defuzzify_matrix(decision_mat)
   nmatrix <- .normalize_matrix(mat, norm_minmax, rep("max", ncol(mat)))
   vars <- apply(nmatrix, 2, var); vars / sum(vars)
 }
-
 #' @export
 weights_entropy <- function(decision_mat) {
   mat <- .defuzzify_matrix(decision_mat); m <- nrow(mat)
@@ -1794,7 +1661,6 @@ weights_entropy <- function(decision_mat) {
   }
   d <- 1 - entropies; d / sum(d)
 }
-
 #' @export
 weights_critic <- function(decision_mat) {
   mat <- .defuzzify_matrix(decision_mat)
@@ -1803,7 +1669,6 @@ weights_critic <- function(decision_mat) {
   cor_mat <- cor(nmatrix, method = "pearson")
   C <- std * colSums(1 - cor_mat); C / sum(C)
 }
-
 #' @export
 weights_merec <- function(decision_mat, criteria_types) {
   mat <- .defuzzify_matrix(decision_mat); n <- nrow(mat); m <- ncol(mat)
@@ -1821,7 +1686,6 @@ weights_merec <- function(decision_mat, criteria_types) {
   }
   Ej / sum(Ej)
 }
-
 #' @export
 weights_angle <- function(decision_mat) {
   mat <- .defuzzify_matrix(decision_mat)
@@ -1835,7 +1699,6 @@ weights_angle <- function(decision_mat) {
   }
   un / sum(un)
 }
-
 #' @export
 weights_gini <- function(decision_mat) {
   mat <- .defuzzify_matrix(decision_mat); n <- nrow(mat); m <- ncol(mat)
@@ -1849,7 +1712,6 @@ weights_gini <- function(decision_mat) {
   }
   weights / sum(weights)
 }
-
 #' @export
 weights_cilos <- function(decision_mat, criteria_types) {
   mat <- .defuzzify_matrix(decision_mat)
@@ -1875,14 +1737,12 @@ weights_cilos <- function(decision_mat, criteria_types) {
   q <- svd_res$v[, ncol(svd_res$v)]
   abs(q) / sum(abs(q))
 }
-
 #' @export
 weights_idocriw <- function(decision_mat, criteria_types) {
   w_ent <- weights_entropy(decision_mat)
   w_cil <- weights_cilos(decision_mat, criteria_types)
   comb <- w_ent * w_cil; comb / sum(comb)
 }
-
 #' @export
 calculate_bwm_weights <- function(criteria_names, best_to_others, others_to_worst) {
   if (!requireNamespace("Rglpk", quietly = TRUE)) stop("Package 'Rglpk' required for BWM.")
@@ -1914,12 +1774,10 @@ calculate_bwm_weights <- function(criteria_names, best_to_others, others_to_wors
   res <- Rglpk::Rglpk_solve_LP(obj, mat, dir, rhs, max = FALSE)
   list(criteriaWeights = res$solution[1:(n_vars - 1)], ksi = res$solution[n_vars])
 }
-
 #' @export
 get_mcdm_weights <- function(decision_mat, weights = NULL, criteria_types,
                              bwm_criteria = NULL, bwm_best = NULL, bwm_worst = NULL) {
   n_crit <- ncol(decision_mat) / 3
-
   if (is.numeric(weights) && length(weights) == n_crit) {
     return(rep(weights / sum(weights), each = 3))
   }
@@ -1930,7 +1788,6 @@ get_mcdm_weights <- function(decision_mat, weights = NULL, criteria_types,
     bwm_res <- calculate_bwm_weights(bwm_criteria, bwm_best, bwm_worst)
     return(rep(bwm_res$criteriaWeights, each = 3))
   }
-
   method_name <- if (is.character(weights)) tolower(weights[1]) else "entropy"
   crisp_w <- switch(method_name,
                     "equal"    = weights_equal(decision_mat),
@@ -1947,14 +1804,12 @@ get_mcdm_weights <- function(decision_mat, weights = NULL, criteria_types,
   )
   return(rep(crisp_w, each = 3))
 }
-
 #' @export
 fuzzy_topsis <- function(decision_mat, criteria_types, weights = NULL,
                          bwm_criteria = NULL, bwm_best = NULL, bwm_worst = NULL) {
   if (!is.matrix(decision_mat)) stop("decision_mat must be a matrix.")
   final_w <- get_mcdm_weights(decision_mat, weights, criteria_types, bwm_criteria, bwm_best, bwm_worst)
   n_cols <- ncol(decision_mat); n_crit <- n_cols / 3; n_rows <- nrow(decision_mat)
-
   norm_mat <- matrix(0, nrow = n_rows, ncol = n_cols)
   for (j in 1:n_crit) {
     idx_l <- (j-1)*3 + 1; idx_m <- idx_l + 1; idx_u <- idx_l + 2
@@ -1967,9 +1822,7 @@ fuzzy_topsis <- function(decision_mat, criteria_types, weights = NULL,
       norm_mat[, idx_l] <- a_minus / c_u; norm_mat[, idx_m] <- a_minus / c_m; norm_mat[, idx_u] <- a_minus / c_l
     }
   }
-
   weighted_mat <- norm_mat %*% diag(final_w)
-
   fpis <- numeric(n_cols); fnis <- numeric(n_cols)
   for (j in 1:n_crit) {
     idx <- (j-1)*3 + 1
@@ -1980,7 +1833,6 @@ fuzzy_topsis <- function(decision_mat, criteria_types, weights = NULL,
     fnis[idx + 1] <- min(weighted_mat[, idx + 1])
     fnis[idx + 2] <- min(weighted_mat[, idx + 2])
   }
-
   d_pos <- numeric(n_rows); d_neg <- numeric(n_rows)
   for (i in 1:n_rows) {
     for (j in 1:n_crit) {
@@ -1991,26 +1843,21 @@ fuzzy_topsis <- function(decision_mat, criteria_types, weights = NULL,
     }
   }
   cc <- d_neg / (d_pos + d_neg)
-
   list(
     results = data.frame(Alternative = rownames(decision_mat), Score = cc, Ranking = rank(-cc)),
     method = "TOPSIS (Chen 2000)"
   )
 }
-
 #' @export
 fuzzy_vikor <- function(decision_mat, criteria_types, v = 0.5, weights = NULL,
                         bwm_criteria = NULL, bwm_best = NULL, bwm_worst = NULL) {
   final_w <- get_mcdm_weights(decision_mat, weights, criteria_types, bwm_criteria, bwm_best, bwm_worst)
   n_cols <- ncol(decision_mat); n_rows <- nrow(decision_mat)
-
   fuzzy_cb <- character(n_cols)
   k <- 1
   for (j in seq(1, n_cols, 3)) { fuzzy_cb[j:(j+2)] <- criteria_types[k]; k <- k + 1 }
-
   pos_ideal <- ifelse(fuzzy_cb == "max", apply(decision_mat, 2, max), apply(decision_mat, 2, min))
   neg_ideal <- ifelse(fuzzy_cb == "min", apply(decision_mat, 2, max), apply(decision_mat, 2, min))
-
   d_mat <- matrix(0, n_rows, n_cols)
   for (i in seq(1, n_cols, 3)) {
     denom <- abs(pos_ideal[i+2] - neg_ideal[i])
@@ -2025,31 +1872,25 @@ fuzzy_vikor <- function(decision_mat, criteria_types, v = 0.5, weights = NULL,
       d_mat[, i+2] <- (decision_mat[, i+2] - pos_ideal[i+2]) / denom
     }
   }
-
   weighted_d <- d_mat %*% diag(final_w)
-
   S_l <- rowSums(weighted_d[, seq(1, n_cols, 3)])
   S_m <- rowSums(weighted_d[, seq(2, n_cols, 3)])
   S_u <- rowSums(weighted_d[, seq(3, n_cols, 3)])
   def_S <- (S_l + 2*S_m + S_u) / 4
-
   R_l <- apply(weighted_d[, seq(1, n_cols, 3), drop=FALSE], 1, max)
   R_m <- apply(weighted_d[, seq(2, n_cols, 3), drop=FALSE], 1, max)
   R_u <- apply(weighted_d[, seq(3, n_cols, 3), drop=FALSE], 1, max)
   def_R <- (R_l + 2*R_m + R_u) / 4
-
   s_star <- min(def_S); s_minus <- max(def_S)
   r_star <- min(def_R); r_minus <- max(def_R)
   denom_s <- s_minus - s_star; if (denom_s == 0) denom_s <- 1
   denom_r <- r_minus - r_star; if (denom_r == 0) denom_r <- 1
   Q <- v * (def_S - s_star) / denom_s + (1-v) * (def_R - r_star) / denom_r
-
   list(
     results = data.frame(Alternative = rownames(decision_mat), S = def_S, R = def_R, Q = Q, Ranking = rank(Q)),
     method = "VIKOR"
   )
 }
-
 #' @export
 fuzzy_waspas <- function(decision_mat, criteria_types, lambda = 0.5, weights = NULL,
                          bwm_criteria = NULL, bwm_best = NULL, bwm_worst = NULL) {
@@ -2069,7 +1910,6 @@ fuzzy_waspas <- function(decision_mat, criteria_types, lambda = 0.5, weights = N
     method = "WASPAS (crisp approx.)"
   )
 }
-
 .calc_neat_preference <- function(d1, d2, d3, d4, type, q, p, s) {
   apply_fun <- function(mat) {
     if (type == "usual")    return(ifelse(mat > 0, 1, 0))
@@ -2081,7 +1921,6 @@ fuzzy_waspas <- function(decision_mat, criteria_types, lambda = 0.5, weights = N
     stop("Unknown preference function type: ", type)
   }
   P1 <- apply_fun(d1); P2 <- apply_fun(d2); P3 <- apply_fun(d3); P4 <- apply_fun(d4)
-
   if (type == "usual") {
     mask <- (d1 < 0 & 0 < d2) & ((-d1 / (d2 - d1)) > 0.5); P2[mask] <- 0
     mask <- (d3 < 0 & 0 < d4) & ((-d4 / (d3 - d4)) > 0.5); P3[mask] <- 1
@@ -2099,33 +1938,27 @@ fuzzy_waspas <- function(decision_mat, criteria_types, lambda = 0.5, weights = N
   }
   list(P1 = P1, P2 = P2, P3 = P3, P4 = P4)
 }
-
 #' @export
 fuzzy_promethee <- function(decision_mat, preference_params, weights = NULL,
                             bwm_criteria = NULL, bwm_best = NULL, bwm_worst = NULL) {
   if (missing(preference_params)) stop("preference_params required for PROMETHEE")
   extracted_types <- preference_params$Role
   fuzzy_w <- get_mcdm_weights(decision_mat, weights, extracted_types, bwm_criteria, bwm_best, bwm_worst)
-
   n_crit <- ncol(decision_mat) / 3
   crisp_w <- numeric(n_crit)
   for (j in 1:n_crit) crisp_w[j] <- mean(fuzzy_w[((j-1)*3+1):((j-1)*3+3)])
   if (sum(crisp_w) == 0) crisp_w <- rep(1/n_crit, n_crit) else crisp_w <- crisp_w / sum(crisp_w)
-
   n_alt <- nrow(decision_mat)
   Pi_1 <- Pi_2 <- Pi_3 <- Pi_4 <- matrix(0, n_alt, n_alt)
-
   for (j in 1:n_crit) {
     p_type <- tolower(as.character(preference_params[j, 1]))
     q_val  <- as.numeric(preference_params[j, 2])
     p_val  <- as.numeric(preference_params[j, 3])
     s_val  <- as.numeric(preference_params[j, 4])
     role   <- as.character(preference_params[j, 5])
-
     col_l <- decision_mat[, (j-1)*3 + 1]
     col_m <- decision_mat[, (j-1)*3 + 2]
     col_u <- decision_mat[, (j-1)*3 + 3]
-
     if (role == "max") {
       d1 <- outer(col_l, col_u, "-"); d2 <- outer(col_m, col_m, "-")
       d3 <- outer(col_m, col_m, "-"); d4 <- outer(col_u, col_l, "-")
@@ -2139,33 +1972,27 @@ fuzzy_promethee <- function(decision_mat, preference_params, weights = NULL,
     Pi_3 <- Pi_3 + P_list$P3 * w; Pi_4 <- Pi_4 + P_list$P4 * w
   }
   diag(Pi_1) <- 0; diag(Pi_2) <- 0; diag(Pi_3) <- 0; diag(Pi_4) <- 0
-
   Phi_plus  <- (rowSums(Pi_1) + rowSums(Pi_2) + rowSums(Pi_3) + rowSums(Pi_4)) / (4*(n_alt-1))
   Phi_minus <- (colSums(Pi_1) + colSums(Pi_2) + colSums(Pi_3) + colSums(Pi_4)) / (4*(n_alt-1))
   Phi_net <- Phi_plus - Phi_minus
-
   list(
     results = data.frame(Alternative = rownames(decision_mat), Phi_Net = Phi_net, Ranking = rank(-Phi_net)),
     method = "NEAT F-PROMETHEE II"
   )
 }
 # 09_syntax_and_output.R
-
 #' @export
 parse_qmccm_syntax <- function(model_string) {
   lines <- unlist(strsplit(model_string, "\n"))
   lines <- trimws(lines)
   lines <- lines[lines != "" & !grepl("^#", lines)]
-
   block_structure <- list()
   criteria_list <- list()
   group_spec <- NULL
   config <- list()
-
   for (line in lines) {
     line <- trimws(strsplit(line, "#")[[1]][1])
     if (line == "") next
-
     if (grepl("=~", line)) {
       parts <- unlist(strsplit(line, "=~"))
       block_name <- trimws(parts[1])
@@ -2188,10 +2015,8 @@ parse_qmccm_syntax <- function(model_string) {
       criteria_list[[crit_id]] <- crit_data
     }
   }
-
   criteria_spec <- if (length(criteria_list) > 0) do.call(rbind, criteria_list) else NULL
   if (!is.null(criteria_spec)) rownames(criteria_spec) <- NULL
-
   return(list(
     block_structure = block_structure,
     criteria_spec = criteria_spec,
@@ -2199,12 +2024,10 @@ parse_qmccm_syntax <- function(model_string) {
     config = config
   ))
 }
-
 #' @export
 extract_criteria_id <- function(syntax_id) {
   sub("^([^_]+)_.*$", "\\1", syntax_id)
 }
-
 #' @export
 build_promethee_params <- function(criteria_spec, fuzzy_mat = NULL) {
   n_crit <- nrow(criteria_spec)
@@ -2216,7 +2039,6 @@ build_promethee_params <- function(criteria_spec, fuzzy_mat = NULL) {
     Role = rep("max", n_crit),
     stringsAsFactors = FALSE
   )
-
   for (i in seq_len(n_crit)) {
     params$Role[i] <- criteria_spec$direction[i]
     if ("pref_fn" %in% colnames(criteria_spec) && !is.na(criteria_spec$pref_fn[i]))
@@ -2226,7 +2048,6 @@ build_promethee_params <- function(criteria_spec, fuzzy_mat = NULL) {
     if ("p_threshold" %in% colnames(criteria_spec) && !is.na(criteria_spec$p_threshold[i]))
       params$p[i] <- criteria_spec$p_threshold[i]
   }
-
   if (any(is.na(params$q)) || any(is.na(params$p))) {
     if (!is.null(fuzzy_mat)) {
       params <- estimate_promethee_params(params, fuzzy_mat)
@@ -2237,7 +2058,6 @@ build_promethee_params <- function(criteria_spec, fuzzy_mat = NULL) {
   }
   return(params)
 }
-
 #' @export
 estimate_promethee_params <- function(params, fuzzy_mat) {
   n_crit <- nrow(params)
@@ -2253,7 +2073,6 @@ estimate_promethee_params <- function(params, fuzzy_mat) {
   }
   return(params)
 }
-
 #' @export
 validate_config <- function(config, qdata) {
   defined_items <- unlist(config$block_structure)
@@ -2261,7 +2080,6 @@ validate_config <- function(config, qdata) {
   missing_items <- setdiff(defined_items, actual_items)
   if (length(missing_items) > 0)
     stop("Items missing in data: ", paste(missing_items, collapse = ", "))
-
   if (!is.null(config$criteria_spec)) {
     defined_criteria <- config$criteria_spec$id
     short_ids <- extract_criteria_id(defined_criteria)
@@ -2269,7 +2087,6 @@ validate_config <- function(config, qdata) {
     missing_crit <- setdiff(short_ids, actual_criteria)
     if (length(missing_crit) > 0)
       warning("Criteria not found in data: ", paste(missing_crit, collapse = ", "))
-
     valid_dirs <- c("max", "min")
     bad_dirs <- setdiff(config$criteria_spec$direction, valid_dirs)
     if (length(bad_dirs) > 0)
@@ -2278,7 +2095,6 @@ validate_config <- function(config, qdata) {
   return(TRUE)
 }
 # 10_output_tables.R
-
 #' @export
 format_weight_comparison <- function(criteria_meta, weight_list) {
   df <- data.frame(
@@ -2294,7 +2110,6 @@ format_weight_comparison <- function(criteria_meta, weight_list) {
   }
   df
 }
-
 #' @export
 format_block_ranking <- function(block_meta, q_results = NULL, mcdm_results = NULL) {
   df <- data.frame(Block = block_meta$label_en, ID = block_meta$id, stringsAsFactors = FALSE)
@@ -2325,7 +2140,6 @@ format_block_ranking <- function(block_meta, q_results = NULL, mcdm_results = NU
   }
   df
 }
-
 #' @export
 format_group_profiles <- function(profiles) {
   do.call(rbind, lapply(profiles, function(p) {
@@ -2340,7 +2154,6 @@ format_group_profiles <- function(profiles) {
     )
   }))
 }
-
 #' @export
 format_pyramid <- function(items_meta, mean_s_star, qgrid, preset = "sym7_32") {
   counts <- get_qsort_preset(preset)
@@ -2363,7 +2176,6 @@ format_pyramid <- function(items_meta, mean_s_star, qgrid, preset = "sym7_32") {
   rownames(df) <- NULL
   df
 }
-
 #' @export
 format_divergence <- function(divergence) {
   if (is.null(divergence)) return(NULL)
@@ -2382,7 +2194,6 @@ format_divergence <- function(divergence) {
     )
   )
 }
-
 #' @export
 format_sensitivity <- function(fuzzy_mat, base_weights, criteria_types,
                                criteria_names = NULL, mcdm_method = "topsis",
@@ -2423,7 +2234,6 @@ format_sensitivity <- function(fuzzy_mat, base_weights, criteria_types,
   }
   do.call(rbind, rows)
 }
-
 #' @export
 format_dominance <- function(dom_result, metric = "PD") {
   dom_result <- as.data.frame(dom_result)
@@ -2440,9 +2250,14 @@ format_dominance <- function(dom_result, metric = "PD") {
   rownames(df) <- NULL
   df
 }
-
 # 11_run_qmccm.R
-
+# ─────────────────────────────────────────────────────────────────────
+# UPGRADED: run_qmccm now accepts group_method, group_params,
+# fcm_assignment so that grouping (FCM, k-means, demographic, etc.)
+# can be run independently on Track A, Track B, or both within
+# a single call.  The overall consensus is always computed first;
+# group_analysis is attached alongside it (backward-compatible).
+# ─────────────────────────────────────────────────────────────────────
 .compute_item_vars_df <- function(qdata) {
   iv <- qdata$meta$item_variables
   if (is.null(iv)) return(NULL)
@@ -2453,27 +2268,22 @@ format_dominance <- function(dom_result, metric = "PD") {
   if (nrow(iv) != nrow(qdata$meta$items)) return(NULL)
   iv
 }
-
 .compute_q_track <- function(qdata, qsort_preset, qmethod_nfactors = 3, rotation = "varimax") {
   items_meta <- qdata$meta$items
   z_scores <- blom_auto(qdata)
   qfa <- q_factor_analysis(z_scores, nfactors = qmethod_nfactors, rotation = rotation, input_type = "z")
   add_vars <- .compute_item_vars_df(qdata)
   dom <- block_dominance(z_scores, items_meta, additional_vars = add_vars)
-
   # Only run ordinal preference model if grid is symmetric.
   # CLM often fails on asymmetric/sparse funnels anyway.
   counts <- get_qsort_preset(qsort_preset)
   sym <- is_symmetric_counts(counts)
-
   pref <- NULL
   if (sym) {
     pref <- test_overall_preference(z_scores, items_meta, preset = qsort_preset)
   }
-
   list(z_scores = z_scores, q_factor = qfa, dominance = dom, overall_preference = pref)
 }
-
 .compute_block_mcdm <- function(qdata, criteria_weight_method, objective_weight_method = NULL,
                                 combine_method = "multiplicative",
                                 mcdm_weights_source = c("subjective", "objective", "combined"),
@@ -2516,7 +2326,6 @@ format_dominance <- function(dom_result, metric = "PD") {
        criteria_weights_combined = w_comb, criteria_weights_used = w_for_mcdm, fuzzy_matrix = fuzzy_mat,
        mcdm_results = mcdm_results, promethee_params = promethee_params)
 }
-
 .block_weights_from_method <- function(mcdm_results, method) {
   m <- tolower(method[1])
   if (m == "topsis") {
@@ -2537,18 +2346,14 @@ format_dominance <- function(dom_result, metric = "PD") {
   }
   stop("Unknown integration method: ", method)
 }
-
 .integrate_track <- function(q_track, items_meta, block_weights, qsort_preset) {
   s_star <- integrate_q_mcdm(q_track$z_scores, block_weights, items_meta)
   mean_s <- colMeans(s_star, na.rm = TRUE)
-
   # Check symmetry
   counts <- get_qsort_preset(qsort_preset)
   sym <- is_symmetric_counts(counts)
-
   # Do not force symmetry in reconstruction
   tiers <- reconstruct_qsort(setNames(mean_s, colnames(s_star)), preset = qsort_preset, force_symmetric = FALSE)
-
   out <- list(s_star = s_star, mean_s = mean_s)
   if (sym) {
     out$qgrid <- tiers
@@ -2559,7 +2364,21 @@ format_dominance <- function(dom_result, metric = "PD") {
   }
   out
 }
-
+# ─── Internal: run group analysis on a single track ──────────────────
+# Returns run_group_comparison() output stored alongside the track.
+.compute_group_analysis <- function(qdata, group_method, group_params,
+                                    weight_method, qsort_preset,
+                                    fcm_assignment, mcdm_fn = NULL) {
+  run_group_comparison(
+    qdata         = qdata,
+    group_method  = group_method,
+    group_params  = group_params,
+    weight_method = weight_method,
+    mcdm_fn       = mcdm_fn,
+    qsort_preset  = qsort_preset,
+    fcm_assignment = fcm_assignment
+  )
+}
 #' @export
 run_qmccm <- function(qdata = NULL, track_a = NULL, track_b = NULL, qsort_preset = NULL,
                       qmethod_nfactors = 3, rotation = "varimax", criteria_weight_method = "blom",
@@ -2567,17 +2386,36 @@ run_qmccm <- function(qdata = NULL, track_a = NULL, track_b = NULL, qsort_preset
                       mcdm_weights_source = c("subjective", "objective", "combined"),
                       mcdm_methods = c("topsis", "vikor", "promethee"), promethee_params = NULL,
                       integration_method = "vikor", vikor_v = 0.5, waspas_lambda = 0.5,
-                      calculate_bwm_fn = NULL) {
+                      calculate_bwm_fn = NULL,
+                      # ── NEW: per-track grouping parameters ──
+                      group_method = NULL,
+                      group_params = list(),
+                      fcm_assignment = "hard",
+                      # Optional: apply grouping only to specific tracks
+                      # NULL (default) = both tracks if group_method is set
+                      # "a" = Track A only, "b" = Track B only, "both" = both
+                      group_tracks = NULL) {
   if (!is.null(qdata)) track_a <- qdata
   if (is.null(track_a) && is.null(track_b)) stop("Provide track_a and/or track_b.")
   preset_a <- track_a$meta$qsort_preset %||% "sym7_32"
   preset_b <- track_b$meta$qsort_preset %||% preset_a
   if (is.null(qsort_preset)) qsort_preset <- preset_a %||% "sym7_32"
+  # Determine which tracks get group analysis
+  do_group <- !is.null(group_method)
+  if (do_group && is.null(group_tracks)) group_tracks <- "both"
+  group_track_a <- do_group && group_tracks %in% c("both", "a")
+  group_track_b <- do_group && group_tracks %in% c("both", "b")
   res <- list(qsort_preset = qsort_preset)
+  # ─── Track A ──────────────────────────────────────────────────────
   if (!is.null(track_a)) {
-    res$track_a <- list(); res$track_a$q <- .compute_q_track(track_a, qsort_preset, qmethod_nfactors, rotation)
+    res$track_a <- list()
+    res$track_a$q <- .compute_q_track(track_a, qsort_preset, qmethod_nfactors, rotation)
     if (!is.null(track_a$mcdm)) {
-      res$track_a$mcdm <- .compute_block_mcdm(track_a, criteria_weight_method, objective_weight_method, combine_method, mcdm_weights_source, mcdm_methods, promethee_params, vikor_v = vikor_v, waspas_lambda = waspas_lambda, calculate_bwm_fn = calculate_bwm_fn)
+      res$track_a$mcdm <- .compute_block_mcdm(
+        track_a, criteria_weight_method, objective_weight_method, combine_method,
+        mcdm_weights_source, mcdm_methods, promethee_params,
+        vikor_v = vikor_v, waspas_lambda = waspas_lambda, calculate_bwm_fn = calculate_bwm_fn
+      )
       bw <- .block_weights_from_method(res$track_a$mcdm$mcdm_results, integration_method)
       res$track_a$block_weights <- bw
       res$track_a$integration <- .integrate_track(res$track_a$q, track_a$meta$items, bw, qsort_preset)
@@ -2587,16 +2425,45 @@ run_qmccm <- function(qdata = NULL, track_a = NULL, track_b = NULL, qsort_preset
       res$track_a$block_weights <- bw
       res$track_a$integration <- .integrate_track(res$track_a$q, track_a$meta$items, bw, qsort_preset)
     }
+    # Group analysis for Track A
+    if (group_track_a) {
+      res$track_a$group_analysis <- .compute_group_analysis(
+        qdata          = track_a,
+        group_method   = group_method,
+        group_params   = group_params,
+        weight_method  = criteria_weight_method,
+        qsort_preset   = qsort_preset,
+        fcm_assignment = fcm_assignment
+      )
+    }
   }
+  # ─── Track B ──────────────────────────────────────────────────────
   if (!is.null(track_b)) {
-    res$track_b <- list(); res$track_b$q <- .compute_q_track(track_b, qsort_preset, qmethod_nfactors, rotation)
-    bw_s <- if (!is.null(res$track_a$block_weights)) res$track_a$block_weights else { bl <- unique(track_b$meta$items$block); setNames(rep(1/length(bl), length(bl)), bl) }
+    res$track_b <- list()
+    res$track_b$q <- .compute_q_track(track_b, qsort_preset, qmethod_nfactors, rotation)
+    bw_s <- if (!is.null(res$track_a$block_weights)) {
+      res$track_a$block_weights
+    } else {
+      bl <- unique(track_b$meta$items$block)
+      setNames(rep(1/length(bl), length(bl)), bl)
+    }
     res$track_b$block_weights <- bw_s
     res$track_b$integration <- .integrate_track(res$track_b$q, track_b$meta$items, bw_s, qsort_preset)
+    # Group analysis for Track B
+    if (group_track_b) {
+      res$track_b$group_analysis <- .compute_group_analysis(
+        qdata          = track_b,
+        group_method   = group_method,
+        group_params   = group_params,
+        weight_method  = criteria_weight_method,
+        qsort_preset   = qsort_preset,
+        fcm_assignment = fcm_assignment
+      )
+    }
   }
-  class(res) <- "qmccm_result"; return(res)
+  class(res) <- "qmccm_result"
+  return(res)
 }
-
 #' @export
 run_qmccm_pipeline <- function(qdata, ...) {
   r <- run_qmccm(qdata = qdata, ...)
@@ -2607,11 +2474,11 @@ run_qmccm_pipeline <- function(qdata, ...) {
   out$block_weights <- r$track_a$block_weights
   out$s_star <- r$track_a$integration$s_star
   out$consensus <- r$track_a$integration$qgrid %||% r$track_a$integration$priority_tiers
+  # Pass through group analysis if present
+  if (!is.null(r$track_a$group_analysis)) out$group_analysis <- r$track_a$group_analysis
   out
 }
-
 # 12_run_diagnostics.R
-
 #' @export
 run_diagnostics <- function(result,
                             checks = c("pyramid_shape", "dominance", "weights", "mcdm_convergence", "sensitivity", "fcm_membership"),
@@ -2658,26 +2525,38 @@ run_diagnostics <- function(result,
     out$sensitivity <- format_sensitivity(result$track_a$mcdm$fuzzy_matrix, result$track_a$mcdm$criteria_weights_used, result$track_a$mcdm$criteria_types, names(result$track_a$mcdm$criteria_weights_used), sensitivity_method, perturbation)
   }
   if ("fcm_membership" %in% checks) {
-    if (!is.null(groups) && !is.null(groups$fcm_result)) {
-      out$fcm_membership <- fcm_diagnostics(groups)
-    } else {
-      message("FCM diagnostics: pass groups from assign_groups(method='fcm') via the 'groups' parameter.")
+    fcm_out <- list()
+    # Check embedded group analysis in Track A
+    if (!is.null(result$track_a$group_analysis$fcm_diagnostics)) {
+      fcm_out$track_a <- result$track_a$group_analysis$fcm_diagnostics
+    }
+    # Check embedded group analysis in Track B
+    if (!is.null(result$track_b$group_analysis$fcm_diagnostics)) {
+      fcm_out$track_b <- result$track_b$group_analysis$fcm_diagnostics
+    }
+    # Backward-compatible: also accept external 'groups' parameter
+    if (length(fcm_out) == 0 && !is.null(groups)) {
+      if (!is.null(groups$fcm_diagnostics)) {
+        fcm_out$external <- groups$fcm_diagnostics
+      } else if (!is.null(attr(groups, "membership"))) {
+        fcm_out$external <- fcm_diagnostics(groups)
+      }
+    }
+    if (length(fcm_out) > 0) {
+      out$fcm_membership <- fcm_out
+    } else if ("fcm_membership" %in% checks) {
+      message("FCM diagnostics: no FCM group_analysis found. Use group_method='fcm' in run_qmccm() or pass groups externally.")
     }
   }
   return(out)
 }
-
 # 13_run_gao_soranzo.R
-
 #' @export
 run_gao_soranzo <- function(qdata, nfactors = 3, qsort_preset = NULL, rotation = "varimax", item_variables = NULL) {
   if (!requireNamespace("ordinal", quietly = TRUE)) stop("Package 'ordinal' required.")
-
   items_meta <- qdata$meta$items
   if (is.null(qsort_preset)) qsort_preset <- qdata$meta$qsort_preset %||% "sym7_32"
-
   z_scores <- blom_auto(qdata)
-
   # Ensure Respondent IDs exist early on
   if (is.null(rownames(z_scores)) || any(rownames(z_scores) == "")) {
     if (!is.null(rownames(qdata$rankings)) && !any(rownames(qdata$rankings) == "")) {
@@ -2686,13 +2565,10 @@ run_gao_soranzo <- function(qdata, nfactors = 3, qsort_preset = NULL, rotation =
       rownames(z_scores) <- paste0("R", seq_len(nrow(z_scores)))
     }
   }
-
   qgrid_mat <- reconstruct_qsort(z_scores, preset = qsort_preset, force_symmetric = TRUE)
-
   n_resp <- nrow(qgrid_mat)
   n_items <- ncol(qgrid_mat)
   levs <- sort(as.integer(names(get_qsort_preset(qsort_preset))))
-
   # Analysis 1: Preference
   long_df <- data.frame(
     Respondent = rep(rownames(qgrid_mat), each = n_items),
@@ -2702,12 +2578,10 @@ run_gao_soranzo <- function(qdata, nfactors = 3, qsort_preset = NULL, rotation =
   )
   long_df$Block <- factor(items_meta$block[match(long_df$Item, items_meta$id)])
   long_df$Score_Ordinal <- ordered(long_df$Grid_Level, levels = levs)
-
   model_pref <- tryCatch(ordinal::clm(Score_Ordinal ~ Block, data = long_df), error = function(e) NULL)
   summ_pref <- stats::aggregate(as.numeric(as.character(long_df$Score_Ordinal)),
                                 by = list(Block = long_df$Block), FUN = mean)
   names(summ_pref)[2] <- "Mean_Level"
-
   # Analysis 2: Dominance (Safe Metadata Alignment)
   vars_df <- data.frame(Block = items_meta$block, stringsAsFactors = FALSE)
   iv_raw <- item_variables %||% qdata$meta$item_variables
@@ -2722,10 +2596,8 @@ run_gao_soranzo <- function(qdata, nfactors = 3, qsort_preset = NULL, rotation =
     }
     if (nrow(iv_clean) == nrow(vars_df)) vars_df <- cbind(vars_df, iv_clean)
   }
-
   dom_out <- q_dominance(t(z_scores), vars_df, isfs = TRUE)
   dom_csd <- dom_out$ComparableScoreDifference
-
   # Robust Long-Form Construction using as.table()
   if (is.matrix(dom_csd) && ncol(dom_csd) > 0) {
     if (is.null(colnames(dom_csd)) || length(colnames(dom_csd)) == 0) {
@@ -2739,26 +2611,22 @@ run_gao_soranzo <- function(qdata, nfactors = 3, qsort_preset = NULL, rotation =
     dom_long <- data.frame()
     model_dom <- NULL
   }
-
   # Analysis 3: Individual Differences
   q_res <- q_factor_analysis(z_scores, nfactors = nfactors, rotation = rotation, input_type = "z")
   assignments <- q_res$assignments
   if (is.null(names(assignments)) || any(names(assignments) == "")) {
     names(assignments) <- rownames(z_scores)
   }
-
   get_qf <- function(ids) {
     qf <- assignments[ids]
     factor(ifelse(is.na(qf) | qf == 0, NA, paste0("QF", qf)))
   }
-
   # Analysis 4 & 5: Interactions
   long_df$Q_Factor <- get_qf(long_df$Respondent)
   long_df_c <- long_df[!is.na(long_df$Q_Factor), , drop = FALSE]
   model_int_pref <- if (nlevels(long_df_c$Q_Factor) >= 2) {
     tryCatch(ordinal::clm(Score_Ordinal ~ Block * Q_Factor, data = long_df_c), error = function(e) NULL)
   } else NULL
-
   if (nrow(dom_long) > 0) {
     dom_long$Q_Factor <- get_qf(dom_long$Respondent)
     dom_long_c <- dom_long[!is.na(dom_long$Q_Factor), , drop = FALSE]
@@ -2768,7 +2636,6 @@ run_gao_soranzo <- function(qdata, nfactors = 3, qsort_preset = NULL, rotation =
   } else {
     model_int_dom <- NULL
   }
-
   # Clean Consensus Summary
   fs <- as.data.frame(q_res$factor_scores)
   fs$Item <- rownames(fs)
@@ -2776,7 +2643,6 @@ run_gao_soranzo <- function(qdata, nfactors = 3, qsort_preset = NULL, rotation =
   z_range <- apply(as.matrix(q_res$factor_scores), 1, function(x) max(x) - min(x))
   consensus <- data.frame(Item = fs$Item, Label = fs$Label, Z_Range = z_range, stringsAsFactors = FALSE)
   consensus <- consensus[order(consensus$Z_Range), ]
-
   list(
     analysis1_overall_preference = list(model = model_pref, anova = if (!is.null(model_pref)) anova(model_pref) else NULL, block_means = summ_pref),
     analysis2_overall_dominance = list(csd = dom_csd, anova = if (!is.null(model_dom)) summary(model_dom) else NULL),
