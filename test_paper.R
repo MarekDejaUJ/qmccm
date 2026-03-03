@@ -1,3 +1,47 @@
+inject_viewpoint_signal <- function(qdata, signal_sd = 0.8, seed = NULL) {
+  if (!is.null(seed)) set.seed(seed)
+
+  profiles <- qdata$.true_profiles
+  if (is.null(profiles))
+    stop("qdata$.true_profiles is NULL. Only objects from generate_expert_testdata() are supported.")
+
+  rankings <- qdata$rankings
+
+  pref_order <- list(
+    Biostatistician = list(
+      A = 1:6,
+      B = 1:6,
+      C = 6:1,
+      D = 6:1,
+      E = 1:8
+    ),
+    Clinician_Educator = list(
+      A = 1:6,
+      B = 6:1,
+      C = 1:6,
+      D = 1:6,
+      E = 8:1
+    )
+  )
+
+  blocks_n <- c(A = 6L, B = 6L, C = 6L, D = 6L, E = 8L)
+
+  for (i in seq_len(nrow(rankings))) {
+    prof <- profiles[i]
+    if (!prof %in% names(pref_order)) next
+    for (blk in names(blocks_n)) {
+      n_it     <- blocks_n[[blk]]
+      item_ids <- paste0(blk, seq_len(n_it))
+      base     <- pref_order[[prof]][[blk]]
+      noisy    <- base + stats::rnorm(n_it, mean = 0, sd = signal_sd)
+      rankings[i, item_ids] <- rank(noisy, ties.method = "random")
+    }
+  }
+
+  qdata$rankings <- rankings
+  qdata
+}
+
 # =============================================================================
 # Q-MCCM: Section 4 Validation Script  (v2 — fully compatible with package)
 # =============================================================================
@@ -332,8 +376,26 @@ print(head(grp_fcm$fcm_diagnostics$entropy, 10))
 cat("\nBoundary respondents (H_r > 0.8 = diffuse membership):\n")
 print(grp_fcm$fcm_diagnostics$boundary_respondents)
 
-ari_fcm_qf <- fcm_vs_qfactor(grp_fcm$groups, grp_qfactor$groups)$rand_index
-cat(sprintf("\nAdjusted Rand Index (FCM vs Q-factor): %.3f\n", ari_fcm_qf))
+ri_fcm_qf <- fcm_vs_qfactor(grp_fcm$groups, grp_qfactor$groups)$rand_index
+cat(sprintf("\nRand Index (FCM vs Q-factor): %.3f\n", ri_fcm_qf))
+cat("NOTE: fcm_vs_qfactor() computes RI, not ARI (Eq. 26).\n")
+cat("For the paper, compute ARI using the expected-value correction.\n")
+
+# Compute ARI per Equation 26 for paper reporting
+.compute_ari <- function(g1, g2) {
+  valid <- !is.na(g1) & !is.na(g2)
+  tab <- table(g1[valid], g2[valid])
+  n <- sum(tab)
+  sum_ni2 <- sum(choose(rowSums(tab), 2))
+  sum_nj2 <- sum(choose(colSums(tab), 2))
+  sum_nij2 <- sum(choose(tab, 2))
+  expected <- sum_ni2 * sum_nj2 / choose(n, 2)
+  max_val <- 0.5 * (sum_ni2 + sum_nj2)
+  if (max_val == expected) return(1.0)
+  (sum_nij2 - expected) / (max_val - expected)
+}
+ari_fcm_qf <- .compute_ari(grp_fcm$groups, grp_qfactor$groups)
+cat(sprintf("Adjusted Rand Index (FCM vs Q-factor): %.3f\n", ari_fcm_qf))
 cat("ARI > 0.6 = both methods recover the same latent structure.\n")
 cat("ARI < 0.4 = method-dependent segmentation; report both and qualify.\n")
 
@@ -368,7 +430,7 @@ cat("inject_viewpoint_signal retained for Analyses 3 and 5 (Q-sort signal).\n\n"
 qdata_polarized <- generate_expert_testdata(
   profile_counts = c(Biostatistician = 20, Clinician_Educator = 20),
   qsort_preset   = "sym7_32",
-  seed           = 777
+  seed           = 707
 )
 # Signal for Q-sort-based Analyses 3 & 5 (within-block item ordering)
 qdata_polarized <- inject_viewpoint_signal(qdata_polarized, signal_sd = 0.8, seed = 777)
@@ -443,6 +505,9 @@ qdata_gs <- generate_expert_testdata(
   qsort_preset   = "sym7_32",
   seed           = 888
 )
+
+qdata_gs <- inject_viewpoint_signal(qdata_gs, signal_sd = 0.8, seed = 889)
+
 cat(sprintf("Actual respondents: %d\n", nrow(qdata_gs$rankings)))
 
 gs_std <- run_gao_soranzo(
@@ -456,6 +521,8 @@ if (!is.null(gs_std$analysis1_overall_preference$anova))
   print(gs_std$analysis1_overall_preference$anova)
 cat("Block mean Q-grid levels:\n")
 print(gs_std$analysis1_overall_preference$block_means)
+cat("NOTE: Block means are structurally constrained by within-block ranking.\n")
+cat("Between-block strategic signal lives in MCDM data (Analysis 4), not Q-sort tiers.\n")
 
 cat("\nAnalysis 2 — Overall Dominance (item-variable effects on CSD):\n")
 if (!is.null(gs_std$analysis2_overall_dominance$anova))
