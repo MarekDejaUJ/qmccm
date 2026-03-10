@@ -517,17 +517,53 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
   names(u) <- criteria_ids
   .make_rank_vector(u)
 }
+# Internal helper now handles the viewpoint injection automatically
 .generate_expert_u <- function(profile, items,
                                sd_person = 0.4, sd_block = 0.6,
-                               sd_item = 0.5, sd_noise = 0.7) {
-  base <- .item_priority_baselines()[[profile]][items$id]
-  if (is.null(base)) stop("No item baseline found for profile: ", profile)
+                               sd_item = 0.5, sd_noise = 0.8) {
+
+  # 1. Define the strategic preference gradients (the "viewpoints")
+  pref_order <- list(
+    Biostatistician = list(
+      A = 1:6, B = 1:6, C = 6:1, D = 6:1, E = 1:8
+    ),
+    Clinician_Educator = list(
+      A = 1:6, B = 6:1, C = 1:6, D = 1:6, E = 8:1
+    ),
+    Methodologist = list( # Added a default for Methodologists
+      A = 1:6, B = 1:6, C = 1:6, D = 1:6, E = 1:8
+    )
+  )
+
+  # 2. Extract the base signal for this specific profile
+  # We convert the 1:6 rank into a "utility" score (higher = more preferred)
+  u_signal <- numeric(nrow(items))
+  names(u_signal) <- items$id
+
+  prof_prefs <- pref_order[[profile]]
+
+  if (!is.null(prof_prefs)) {
+    for (blk in names(prof_prefs)) {
+      blk_ids <- items$id[items$block == blk]
+      # We reverse the rank so that 1 (top) becomes the highest utility
+      # This ensures .make_within_block_ranks works correctly later
+      u_signal[blk_ids] <- -(prof_prefs[[blk]])
+    }
+  } else {
+    # Fallback to your old baseline if profile is unknown
+    u_signal <- .item_priority_baselines()[[profile]][items$id]
+  }
+
+  # 3. Add the stochastic layers (Noise)
   person_shift <- rnorm(1, 0, sd_person)
-  block_shift <- setNames(rnorm(length(unique(items$block)), 0, sd_block), unique(items$block))
-  item_shift <- rnorm(length(base), 0, sd_item)
-  u <- as.numeric(base) + person_shift + block_shift[items$block] + item_shift + rnorm(length(base), 0, sd_noise)
+  block_shift  <- setNames(rnorm(length(unique(items$block)), 0, sd_block), unique(items$block))
+  item_shift   <- rnorm(length(u_signal), 0, sd_item)
+
+  # Combine signal + noise
+  u <- u_signal + person_shift + block_shift[items$block] + item_shift + rnorm(length(u_signal), 0, sd_noise)
+
   names(u) <- items$id
-  u
+  return(u)
 }
 .generate_student_scores <- function(profile, items, scale_range = c(1, 7),
                                      sd_person = 0.6, sd_block = 0.7,
@@ -3258,17 +3294,53 @@ likert_to_standardized <- function(item_scores, direction = "high_is_important")
   names(u) <- criteria_ids
   .make_rank_vector(u)
 }
+# Internal helper now handles the viewpoint injection automatically
 .generate_expert_u <- function(profile, items,
                                sd_person = 0.4, sd_block = 0.6,
-                               sd_item = 0.5, sd_noise = 0.7) {
-  base <- .item_priority_baselines()[[profile]][items$id]
-  if (is.null(base)) stop("No item baseline found for profile: ", profile)
+                               sd_item = 0.5, sd_noise = 0.8) {
+
+  # 1. Define the strategic preference gradients (the "viewpoints")
+  pref_order <- list(
+    Biostatistician = list(
+      A = 1:6, B = 1:6, C = 6:1, D = 6:1, E = 1:8
+    ),
+    Clinician_Educator = list(
+      A = 1:6, B = 6:1, C = 1:6, D = 1:6, E = 8:1
+    ),
+    Methodologist = list( # Added a default for Methodologists
+      A = 1:6, B = 1:6, C = 1:6, D = 1:6, E = 1:8
+    )
+  )
+
+  # 2. Extract the base signal for this specific profile
+  # We convert the 1:6 rank into a "utility" score (higher = more preferred)
+  u_signal <- numeric(nrow(items))
+  names(u_signal) <- items$id
+
+  prof_prefs <- pref_order[[profile]]
+
+  if (!is.null(prof_prefs)) {
+    for (blk in names(prof_prefs)) {
+      blk_ids <- items$id[items$block == blk]
+      # We reverse the rank so that 1 (top) becomes the highest utility
+      # This ensures .make_within_block_ranks works correctly later
+      u_signal[blk_ids] <- -(prof_prefs[[blk]])
+    }
+  } else {
+    # Fallback to your old baseline if profile is unknown
+    u_signal <- .item_priority_baselines()[[profile]][items$id]
+  }
+
+  # 3. Add the stochastic layers (Noise)
   person_shift <- rnorm(1, 0, sd_person)
-  block_shift <- setNames(rnorm(length(unique(items$block)), 0, sd_block), unique(items$block))
-  item_shift <- rnorm(length(base), 0, sd_item)
-  u <- as.numeric(base) + person_shift + block_shift[items$block] + item_shift + rnorm(length(base), 0, sd_noise)
+  block_shift  <- setNames(rnorm(length(unique(items$block)), 0, sd_block), unique(items$block))
+  item_shift   <- rnorm(length(u_signal), 0, sd_item)
+
+  # Combine signal + noise
+  u <- u_signal + person_shift + block_shift[items$block] + item_shift + rnorm(length(u_signal), 0, sd_noise)
+
   names(u) <- items$id
-  u
+  return(u)
 }
 .generate_student_scores <- function(profile, items, scale_range = c(1, 7),
                                      sd_person = 0.6, sd_block = 0.7,
