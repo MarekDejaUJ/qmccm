@@ -166,7 +166,6 @@ parse_expert_survey <- function(filepath,
       ranking_str <- as.character(raw[r, block_cols[i]])
       ids <- trimws(strsplit(trimws(ranking_str), ";")[[1]])
       ids <- ids[ids != ""]
-      # Try direct ID match first, then substring match on label
       matched_ids <- character(0)
       for (txt in ids) {
         if (txt %in% block_items) {
@@ -791,7 +790,7 @@ blom_auto <- function(qdata) {
   }
 }
 # 05_q_core.R
-# 1. ENVIRONMENT FIX: Use an environment for presets so it is mutable
+
 .qsort_presets <- new.env(parent = emptyenv())
 # Populate defaults
 assign("sym7_32", c("-3" = 2L, "-2" = 4L, "-1" = 6L, "0" = 8L, "1" = 6L, "2" = 4L, "3" = 2L), envir = .qsort_presets)
@@ -809,13 +808,11 @@ get_qsort_preset <- function(preset_name) {
 register_qsort_preset <- function(name, counts) {
   stopifnot(is.numeric(counts))
   stopifnot(!is.null(names(counts)))
-  # FIX: as.integer() strips names by default. We must restore them.
   counts_int <- setNames(as.integer(counts), names(counts))
   assign(name, counts_int, envir = .qsort_presets)
 }
 #' @export
 is_symmetric_counts <- function(counts) {
-  # Sort labels descending to check palindromic structure
   labels_num <- as.integer(names(counts))
   if (length(labels_num) == 0) return(FALSE)
   labels_sorted <- sort(labels_num, decreasing = TRUE)
@@ -825,9 +822,7 @@ is_symmetric_counts <- function(counts) {
 #' @export
 reconstruct_qsort <- function(scores, counts = NULL, preset = "sym7_32", force_symmetric = FALSE) {
   if (is.null(counts)) counts <- get_qsort_preset(preset)
-  # Robustly sort labels descending (highest score -> highest label)
   labels_num <- as.integer(names(counts))
-  # Safety check: if names are missing, fail fast instead of producing 0s
   if (length(labels_num) == 0) stop("Counts vector must have named levels (e.g., '2', '1').")
   labels_sorted <- sort(labels_num, decreasing = TRUE)
   counts_sorted <- counts[as.character(labels_sorted)]
@@ -836,14 +831,12 @@ reconstruct_qsort <- function(scores, counts = NULL, preset = "sym7_32", force_s
       stop("force_symmetric=TRUE but counts are not palindromic: ", paste(counts_sorted, collapse = ","))
     }
   }
-  # Determine type based on actual symmetry of the counts provided
   is_sym <- identical(as.integer(counts_sorted), as.integer(rev(counts_sorted)))
   assign_one <- function(x) {
     n <- length(x)
     if (sum(counts) != n) stop("sum(counts)=", sum(counts), " but length(scores)=", n)
     ids <- names(x)
     if (is.null(ids)) ids <- sprintf("I%02d", seq_len(n))
-    # Deterministic tie-breaking: score desc, then ID asc
     ord <- order(-x, ids)
     q <- integer(n)
     names(q) <- ids
@@ -935,13 +928,11 @@ q_factor_analysis <- function(data, nfactors = 3, rotation = "varimax", input_ty
   }
   data_for_qmethod <- t(as.matrix(data))
   n_resp <- ncol(data_for_qmethod)
-  # SMALL SAMPLE FIX
   if (nfactors >= n_resp) {
     new_n <- max(1, n_resp - 1)
     warning("Sample size (", n_resp, ") too small for ", nfactors, " factors. Reducing to ", new_n, ".")
     nfactors <- new_n
   }
-  # EDGE CASE: N=1
   if (n_resp == 1 || nfactors < 1) {
     return(list(
       qmethod_out = NULL,
@@ -979,7 +970,6 @@ reconstruct_factor_arrays <- function(q_result, counts = NULL, preset = "sym7_32
 #' @export
 test_overall_preference <- function(z_scores, items_meta, counts = NULL, preset = "sym7_32") {
   if (!requireNamespace("ordinal", quietly = TRUE)) stop("Package 'ordinal' required.")
-  # Use force_symmetric=FALSE to allow running this on asymmetric grids if user insists
   qgrid <- reconstruct_qsort(z_scores, counts = counts, preset = preset, force_symmetric = FALSE)
   if (is.null(counts)) counts <- get_qsort_preset(preset)
   labels <- sort(as.integer(names(counts)), decreasing = FALSE)
@@ -993,7 +983,6 @@ test_overall_preference <- function(z_scores, items_meta, counts = NULL, preset 
   )
   long_data$Score_Ordinal <- ordered(long_data$qsort_level, levels = labels)
   long_data$block <- factor(long_data$block)
-  # Robust CLM execution
   model <- tryCatch({
     ordinal::clm(Score_Ordinal ~ block, data = long_data)
   }, error = function(e) {
@@ -1262,7 +1251,6 @@ mcdm_adapter_promethee <- function(fuzzy_mat, weights, preference_params) {
   res <- fuzzy_promethee(fuzzy_mat, preference_params, weights = weights)
   setNames(res$results$Phi_Net, res$results$Alternative)
 }
-# Null-coalescing operator (define once; in package use 00_utils.R or rely on R >= 4.4 base)
 `%||%` <- function(x, y) if (is.null(x)) y else x
 # 07_group_mcdm.R
 #' @export
@@ -2307,13 +2295,7 @@ format_dominance <- function(dom_result, metric = "PD") {
   df
 }
 # 11_run_qmccm.R
-# ─────────────────────────────────────────────────────────────────────
-# UPGRADED: run_qmccm now accepts group_method, group_params,
-# fcm_assignment so that grouping (FCM, k-means, demographic, etc.)
-# can be run independently on Track A, Track B, or both within
-# a single call.  The overall consensus is always computed first;
-# group_analysis is attached alongside it (backward-compatible).
-# ─────────────────────────────────────────────────────────────────────
+
 .compute_item_vars_df <- function(qdata) {
   iv <- qdata$meta$item_variables
   if (is.null(iv)) return(NULL)
@@ -2330,8 +2312,6 @@ format_dominance <- function(dom_result, metric = "PD") {
   qfa <- q_factor_analysis(z_scores, nfactors = qmethod_nfactors, rotation = rotation, input_type = "z")
   add_vars <- .compute_item_vars_df(qdata)
   dom <- block_dominance(z_scores, items_meta, additional_vars = add_vars)
-  # Only run ordinal preference model if grid is symmetric.
-  # CLM often fails on asymmetric/sparse funnels anyway.
   counts <- get_qsort_preset(qsort_preset)
   sym <- is_symmetric_counts(counts)
   pref <- NULL
@@ -2405,10 +2385,6 @@ format_dominance <- function(dom_result, metric = "PD") {
 .integrate_track <- function(q_track, items_meta, block_weights, qsort_preset) {
   s_star <- integrate_q_mcdm(q_track$z_scores, block_weights, items_meta)
   mean_s <- colMeans(s_star, na.rm = TRUE)
-
-  # Positivity shift: rescale to [0, 1] for managerial interpretability
-  # while preserving rank ordering. Signed scores retained in mean_s
-  # for divergence diagnostics where sign is substantively meaningful.
   s_min <- min(mean_s, na.rm = TRUE)
   s_max <- max(mean_s, na.rm = TRUE)
   mean_s_norm <- (mean_s - s_min) / (s_max - s_min + 1e-9)
@@ -2451,7 +2427,6 @@ run_qmccm <- function(qdata = NULL, track_a = NULL, track_b = NULL, qsort_preset
                       mcdm_methods = c("topsis", "vikor", "promethee"), promethee_params = NULL,
                       integration_method = "vikor", vikor_v = 0.5, waspas_lambda = 0.5,
                       calculate_bwm_fn = NULL,
-                      # ── NEW: per-track grouping parameters ──
                       group_method = NULL,
                       group_params = list(),
                       fcm_assignment = "hard",

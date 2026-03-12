@@ -1,7 +1,6 @@
 # =============================================================================
-# Q-MCCM: Section 4 Validation Script  (v2 — fully compatible with package)
+# Q-MCCM: Validation Script
 # =============================================================================
-# Generates all numerical results cited in Sections 4.1–4.6.
 #
 # Paper language uses generic labels:
 #   Blocks A–E, Criteria CR1–CR6, Items A1–E8
@@ -16,20 +15,10 @@
 library(qmccm)
 set.seed(2025)
 
-# =============================================================================
-# SECTION 4.1 | METADATA CONTRACT
-# Prints the three metadata tables exactly as produced by the package's
-# build_ functions. These are the static inputs that must be published
-# in full for replication.
-# Paper claim: Items, Blocks, and Criteria must be fully specified before
-# data collection begins.
-# =============================================================================
 
 # =============================================================================
-# SECTION 4.1 | METADATA CONTRACT
+# METADATA
 # =============================================================================
-
-cat("\n=== SECTION 4.1 | METADATA CONTRACT ===\n")
 
 # Accessing the unexported internal build functions via qmccm:::
 items_meta    <- qmccm:::build_item_meta()
@@ -61,13 +50,12 @@ print(table(items_meta$block))
 
 
 # =============================================================================
-# SECTION 4.3 | TRACK A — STANDARD STRATEGIC SIGNAL
+# TRACK A — STANDARD STRATEGIC SIGNAL
 # Expert panel: 5 Biostatisticians (P1) + 5 Clinician-Educators (P2) +
 #               5 Methodologists (P3) = 15 respondents.
 # Paper claim: End-to-end feasibility; MCDA convergence across method families.
 # =============================================================================
 
-cat("\n=== SECTION 4.3 | TRACK A — STANDARD STRATEGIC SIGNAL ===\n")
 cat("Expert panel: P1=Biostatistician (n=5), P2=Clinician_Educator (n=5),\n")
 cat("              P3=Methodologist (n=5). Total n=15.\n\n")
 
@@ -109,12 +97,11 @@ print(diag_A_std$sensitivity)
 
 
 # =============================================================================
-# SECTION 4.4 | TRACK B — DEMAND SIGNAL, sigma = global
+# TRACK B — DEMAND SIGNAL, sigma = global
 # User panel: Novice (n=35) + Intermediate (n=28) + Advanced (n=17) = n=80.
 # Paper claim: Track B operationalizes the operational demand signal.
 # =============================================================================
 
-cat("\n=== SECTION 4.4 | TRACK B — DEMAND SIGNAL (sigma = global) ===\n")
 cat("User panel: Novice (n=35), Intermediate (n=28), Advanced (n=17). Total n=80.\n\n")
 
 qdata_B_global <- generate_likert_testdata(
@@ -143,10 +130,6 @@ print(head(sort(mean_s_demand, decreasing = TRUE), 8))
 
 # =============================================================================
 # PRESPECIFICATION EFFECT: sigma (global vs within-block)
-# Same seed, same respondent structure — only rank_scope changes.
-# Paper claim §4.1.2: sigma is a material design decision, not a post-hoc
-# analytic choice. Spearman rho < 0.75 between pyramids justifies its
-# prespecification status.
 # =============================================================================
 
 cat("\n=== PRESPECIFICATION EFFECT | sigma: global vs within-block ===\n")
@@ -175,13 +158,12 @@ cat("prespecification decision that changes the resulting priority structure.\n"
 
 
 # =============================================================================
-# SECTION 4.5 | DUAL-TRACK INTEGRATION — STRATEGIC FILTERING
+# DUAL-TRACK INTEGRATION — STRATEGIC FILTERING
 # Paper claim: S* = z̄_i^(U) · W_{b(i)} filters demand through expert
 # architecture. The integrated ranking diverges from demand-only ranking
 # in proportion to how unequal the block weights are.
 # =============================================================================
 
-cat("\n=== SECTION 4.5 | DUAL-TRACK INTEGRATION — STRATEGIC FILTERING ===\n")
 
 qdata_A_dual <- generate_expert_testdata(
   profile_counts = c(Biostatistician = 5, Clinician_Educator = 5, Methodologist = 5),
@@ -222,11 +204,6 @@ cat("Distance from 1.0 quantifies the strategic filtering effect.\n")
 
 # =============================================================================
 # WEIGHTING MODULARITY: Mode 1 vs Mode 2 + objective variants
-# Paper claim §2.3 / §4.1.2: Weighting mode must be prespecified.
-# Mode 1 (direct Blom) and Mode 2 (Blom-to-BWM) should agree when
-# criterion discrimination is clear. Objective weights can diverge
-# substantially from subjective weights and must be treated as a
-# design choice with explicit reporting.
 # =============================================================================
 
 cat("\n=== WEIGHTING MODULARITY | Mode 1 vs Mode 2 + objective variants ===\n")
@@ -283,11 +260,6 @@ cat("  analyst must report the choice and justify it.\n")
 
 # =============================================================================
 # HETEROGENEITY MODELING: Q-factor / k-means / FCM
-# Expert panel n=30: Biostatistician (n=12), Clinician_Educator (n=10),
-# Methodologist (n=8).
-# Paper claim §4.3.3: Q-MCCM supports crisp and graded segmentation.
-# FCM boundary diagnostics identify respondents who do not belong
-# cleanly to any single strategic frame.
 # =============================================================================
 
 cat("\n=== HETEROGENEITY MODELING | Q-factor / k-means / FCM (n=30) ===\n")
@@ -357,31 +329,12 @@ cat("ARI < 0.4 = method-dependent segmentation; report both and qualify.\n")
 
 
 # =============================================================================
-# SECTION 4.6.1 | STRATEGIC CONSENSUS FAILURE
+# STRATEGIC CONSENSUS FAILURE
 # Design: Two maximally opposed archetypes in equal proportions.
 #   Biostatistician (n=20) vs Clinician_Educator (n=20).
 #
-# Root cause of the naive approach: generate_expert_testdata embeds
-# profile signal ONLY in the MCDM array (block-level criterion ratings).
-# Within-block Q-sort rankings are pure sample() noise, so Q-factor
-# analysis — which operates on Q-sorts, not MCDM data — sees no viewpoint
-# structure and returns chi^2 = 0 for the Block:Q_Factor interaction.
-#
-# Fix: inject_viewpoint_signal() post-processes the rankings matrix to add
-# a profile-specific within-block preference gradient with Gaussian noise
-# (signal_sd = 0.8). This matches the theoretical claim that two expert
-# archetypes hold genuinely different item-level viewpoints, not just
-# different criterion weights.
-#
-# Paper claim §2.6 / §4.6.1: When Block × Q_Factor interaction is
-# significant, pooling is not warranted. Subgroup taxonomies must be
-# reported separately.
 # =============================================================================
 
-cat("\n=== SECTION 4.6.1 | STRATEGIC CONSENSUS FAILURE (n=40, 2 archetypes) ===\n")
-cat("Design: Biostatistician (P1, n=20) vs Clinician_Educator (P2, n=20).\n")
-cat("Analysis 4 uses MCDM block ratings (architecturally correct source).\n")
-cat("inject_viewpoint_signal retained for Analyses 3 and 5 (Q-sort signal).\n\n")
 
 qdata_polarized <- generate_expert_testdata(
   profile_counts = c(Biostatistician = 20, Clinician_Educator = 20),
@@ -401,7 +354,6 @@ cat(sprintf("Q-sort signal (B1 within-block rank) — P1: %.2f  P2: %.2f\n",
             mean(qdata_polarized$rankings[p2_idx, "B1"])))
 
 # Signal check: MCDM (Analysis 4)
-cat("MCDM signal (mean block rating, P1 vs P2):\n")
 mcdm_check <- t(sapply(c("Biostatistician","Clinician_Educator"), function(pr) {
   idx <- which(qdata_polarized$.true_profiles == pr)
   round(apply(qdata_polarized$mcdm[idx, , ], 2, mean), 2)
@@ -447,11 +399,6 @@ print(head(fs[order(-fs[[fac_cols[2]]]), c("Item", fac_cols)], 5))
 
 # =============================================================================
 # GAO-SORANZO FULL PROTOCOL: Standard balanced panel
-# Expert panel: Biostatistician (n=9) + Clinician_Educator (n=8) +
-#               Methodologist (n=5) = n=22 (package defaults).
-# Paper claim §4.6.4: All five Gao-Soranzo analyses operationalize the
-# meta-consensus test. The combination of Analyses 1 and 4 distinguishes
-# strategic consensus from strategic divergence.
 # =============================================================================
 
 cat("\n=== GAO-SORANZO FULL PROTOCOL | Balanced panel (package defaults, n=22) ===\n")
@@ -509,9 +456,6 @@ cat("    report by knowledge_type, orientation, tool_mediated.\n")
 
 # =============================================================================
 # Q-SORT PRESET BEHAVIOR: Symmetric presets and asymmetric funnel
-# Paper claim §4.1.1 / §3.7: The preset enforces the resource envelope.
-# Symmetric presets → qgrid output; asymmetric funnel → priority_tiers.
-# Analysts must prespecify and report the preset used.
 # =============================================================================
 
 cat("\n=== QSORT PRESET BEHAVIOR | sym5 / sym7 / sym9 / asymmetric funnel ===\n")
@@ -545,10 +489,6 @@ print(table(res_funnel$track_a$integration$priority_tiers))
 
 # =============================================================================
 # EDGE CASE: Small panel, asymmetric preset, 5% missing MCDM data
-# Paper claim §4.5.2: Pipeline must complete and produce diagnostics under
-# adverse conditions. Small nE reduces factor stability; asymmetric preset
-# changes reconstruction mode; missing data is imputed by the fuzzy
-# aggregation step.
 # =============================================================================
 
 cat("\n=== EDGE CASE | n=10, asymmetric preset (asym5_32), 5% missing MCDM ===\n")
@@ -591,50 +531,6 @@ cat("\nPyramid shape check:\n")
 print(diag_edge$pyramid_shape$track_a)
 
 
-# =============================================================================
-# CLAIMS-TO-EVIDENCE SUMMARY
-# Section 4.6.4 reference table.
-# =============================================================================
-
-cat("\n\n=== CLAIMS-TO-EVIDENCE SUMMARY (Section 4.6.4) ===\n")
-cat(sprintf(
-  "  [C1] MCDA robustness (TOPSIS/VIKOR/PROMETHEE):
-        Spearman rho matrix — see diag_A_std$mcdm_convergence above.
-
-  [C2] Scope prespecification effect (sigma):
-        rho(global vs within-block pyramid) = %.3f
-        Justifies sigma as a required prespecification decision.
-
-  [C3] Mode 1 vs Mode 2 weighting stability:
-        Spearman rho = %.3f | Cosine similarity = %.3f
-        When high: criterion structure is stable across formalisms.
-        When low: ξ* (BWM inconsistency index) flags weak discrimination.
-
-  [C4] Subjective vs Objective weight divergence:
-        rho(Mode1_Blom, Entropy) = %.3f
-        Low rho: objective weights encode different information;
-        analyst must report the choice explicitly (§4.1.2).
-
-  [C5] Strategic filtering effect (S* vs demand-only):
-        rho(integrated vs demand-only ranking) = %.3f
-        Divergence from 1.0 = strategic governance reshapes demand signal.
-
-  [C6] Heterogeneity: ARI(FCM vs Q-factor) = %.3f
-        See boundary respondents in grp_fcm$fcm_diagnostics above.
-
-  [C7] Strategic consensus failure:
-        See gs_polarized Analysis 4 interaction p-value above.
-
-  [C8] Edge case robustness:
-        Pipeline completes; block weights and convergence available.
-
-  [C9] Asymmetric preset:
-        qgrid = NULL, priority_tiers non-NULL (correct routing behavior).\n",
-  rho_sigma, rho_m1_m2, cos_m1_m2, rho_subj_entropy,
-  rho_filter, ari_fcm_qf
-))
-
-
 # ═════════════════════════════════════════════════════════════════════
 # Visualizations
 # ═════════════════════════════════════════════════════════════════════
@@ -642,7 +538,7 @@ cat(sprintf(
 # After running the validation script:
 items_meta <- qmccm:::build_item_meta()
 
-# --- Figure 1: Consensus pyramid (Section 4.2) ---
+# --- Figure 1: Consensus pyramid  ---
 p1 <- plot_pyramid(
   qgrid      = results_A_std$track_a$integration$qgrid,
   scores     = colMeans(results_A_std$track_a$integration$s_star),
@@ -651,7 +547,7 @@ p1 <- plot_pyramid(
 )
 save_qmccm_plot(p1, "fig_pyramid_trackA.pdf", width = 8, height = 5)
 
-# --- Figure 2: Strategic filtering comparison (Section 4.4) ---
+# --- Figure 2: Strategic filtering comparison  ---
 p2 <- plot_pyramid_comparison(
   tiers_left   = results_B_global$track_b$integration$qgrid,
   tiers_right  = results_dual$track_b$integration$qgrid,
@@ -664,7 +560,7 @@ p2 <- plot_pyramid_comparison(
 )
 save_qmccm_plot(p2, "fig_filtering.pdf", width = 12, height = 5)
 
-# --- Figure 3: Divergence map (Section 4.7.1) ---
+# --- Figure 3: Divergence map  ---
 p3 <- plot_divergence_map(
   factor_scores = gs_std$analysis3_individual_differences$factor_scores,
   items_meta    = items_meta,
@@ -682,7 +578,7 @@ p4 <- plot_block_weights(
 )
 save_qmccm_plot(p4, "fig_subgroup_weights.pdf", width = 9, height = 4)
 
-# --- Figure 5: FCM boundary diagnostic (Section 4.6) ---
+# --- Figure 5: FCM boundary diagnostic  ---
 p5 <- plot_fcm_boundary(
   fcm_diag = grp_fcm$fcm_diagnostics,
   title    = "FCM Membership Entropy (n = 30; G = 3)"
