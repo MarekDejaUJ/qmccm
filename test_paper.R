@@ -633,3 +633,65 @@ cat(sprintf(
   rho_sigma, rho_m1_m2, cos_m1_m2, rho_subj_entropy,
   rho_filter, ari_fcm_qf
 ))
+
+
+# ═════════════════════════════════════════════════════════════════════
+# Visualizations
+# ═════════════════════════════════════════════════════════════════════
+
+# After running the validation script:
+items_meta <- qmccm:::build_item_meta()
+
+# --- Figure 1: Consensus pyramid (Section 4.2) ---
+p1 <- plot_pyramid(
+  qgrid      = results_A_std$track_a$integration$qgrid,
+  scores     = colMeans(results_A_std$track_a$integration$s_star),
+  items_meta = items_meta,
+  title      = "Track A Consensus Pyramid (sym7_32; VIKOR; n = 15)"
+)
+save_qmccm_plot(p1, "fig_pyramid_trackA.pdf", width = 8, height = 5)
+
+# --- Figure 2: Strategic filtering comparison (Section 4.4) ---
+p2 <- plot_pyramid_comparison(
+  tiers_left   = results_B_global$track_b$integration$qgrid,
+  tiers_right  = results_dual$track_b$integration$qgrid,
+  items_meta   = items_meta,
+  scores_left  = colMeans(results_B_global$track_b$integration$s_star),
+  scores_right = colMeans(results_dual$track_b$integration$s_star),
+  title_left   = "Demand-only (equal W)",
+  title_right  = "Integrated S* (expert W)",
+  title        = "Strategic Filtering: Demand vs Integrated Ranking"
+)
+save_qmccm_plot(p2, "fig_filtering.pdf", width = 12, height = 5)
+
+# --- Figure 3: Divergence map (Section 4.7.1) ---
+p3 <- plot_divergence_map(
+  factor_scores = gs_std$analysis3_individual_differences$factor_scores,
+  items_meta    = items_meta,
+  title         = "Consensus vs Contested Items (Balanced Panel)"
+)
+save_qmccm_plot(p3, "fig_divergence.pdf", width = 8, height = 9)
+
+# --- Figure 4: Block weights by subgroup (Table 10) ---
+p4 <- plot_block_weights(
+  weights_list = list(
+    "F1 (Biostatistician)"    = c(A=0.078, B=0.312, C=0.121, D=0.245, E=0.244),
+    "F2 (Clinician_Educator)" = c(A=0.089, B=0.156, C=0.298, D=0.351, E=0.106)
+  ),
+  title = "Subgroup Block Weights (Polarized Panel)"
+)
+save_qmccm_plot(p4, "fig_subgroup_weights.pdf", width = 9, height = 4)
+
+# --- Figure 5: FCM boundary diagnostic (Section 4.6) ---
+p5 <- plot_fcm_boundary(
+  fcm_diag = grp_fcm$fcm_diagnostics,
+  title    = "FCM Membership Entropy (n = 30; G = 3)"
+)
+save_qmccm_plot(p5, "fig_fcm_boundary.pdf", width = 6, height = 4)
+
+# --- Figure 6: Criterion weight profiles (Table 5) ---
+p6 <- plot_criteria_weights(
+  weights_df = weights_table,
+  title      = "Criterion Weight Profiles Across Elicitation Modes"
+)
+save_qmccm_plot(p6, "fig_criteria_weights.pdf", width = 8, height = 5)
