@@ -99,6 +99,10 @@ rank_weights <- function(ranks, method = c("blom", "geometric", "rank_sum", "ran
 #' @param criteria_ranks A numeric matrix with one row per expert and one column
 #'   per criterion.
 #' @param mode A weighting method of [rank_weights()].
+#' @param anchor Ratio of the best to the worst weight in the geometric mode:
+#'   one value for the panel, or one value per expert, such as the
+#'   best-to-worst comparison \eqn{a_{BW}} each expert states on the scale of
+#'   the Best-Worst Method.
 #' @param aggregation `"arithmetic"`, `"geometric"` or `NULL` for the default of
 #'   the mode.
 #' @inheritParams rank_weights
@@ -109,12 +113,20 @@ rank_weights <- function(ranks, method = c("blom", "geometric", "rank_sum", "ran
 #' @examples
 #' x <- simulate_experts(seed = 1)
 #' criterion_weights(x$criteria_ranks, "blom")$weights
+#' criterion_weights(x$criteria_ranks, "geometric",
+#'                   anchor = c(9, 7, 8, 9, 6, 9, 7, 8, 9, 9, 5, 8, 7, 9, 8))$weights
 #' @export
 criterion_weights <- function(criteria_ranks, mode = c("blom", "geometric", "rank_sum", "rank_reciprocal", "roc", "equal"),
                               anchor = 9, alpha = 3 / 8, aggregation = NULL) {
   mode <- match.arg(mode)
   R <- as.matrix(criteria_ranks)
-  W <- t(apply(R, 1, rank_weights, method = mode, anchor = anchor, alpha = alpha))
+  if (!length(anchor) %in% c(1L, nrow(R))) {
+    stop("`anchor` needs one value for the panel or one value per expert.", call. = FALSE)
+  }
+  a <- rep_len(anchor, nrow(R))
+  W <- t(vapply(seq_len(nrow(R)), function(i) {
+    rank_weights(R[i, ], method = mode, anchor = a[i], alpha = alpha)
+  }, numeric(ncol(R))))
   dimnames(W) <- dimnames(R)
   if (is.null(aggregation)) aggregation <- if (mode == "geometric") "geometric" else "arithmetic"
   aggregation <- match.arg(aggregation, c("arithmetic", "geometric"))

@@ -18,8 +18,10 @@ per criterion.}
 
 \item{mode}{A weighting method of [rank_weights()].}
 
-\item{anchor}{Ratio of the weight of the best criterion to the weight of the
-worst criterion under `method = "geometric"`.}
+\item{anchor}{Ratio of the best to the worst weight in the geometric mode:
+one value for the panel, or one value per expert, such as the
+best-to-worst comparison \eqn{a_{BW}} each expert states on the scale of
+the Best-Worst Method.}
 
 \item{alpha}{Plotting-position constant: `3/8` (Blom), `0` (van der
 Waerden), `1/3` (Tukey) or `1/2` (rankit).}
@@ -43,4 +45,6 @@ the individual comparison systems (Aczel and Saaty 1983).
 \examples{
 x <- simulate_experts(seed = 1)
 criterion_weights(x$criteria_ranks, "blom")$weights
+criterion_weights(x$criteria_ranks, "geometric",
+                  anchor = c(9, 7, 8, 9, 6, 9, 7, 8, 9, 9, 5, 8, 7, 9, 8))$weights
 }

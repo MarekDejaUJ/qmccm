@@ -108,3 +108,18 @@ def test_plots_render():
     plots.plot_qgrid(fit.tiers)
     plots.plot_qgrid(fit.tiers, fill=fit.demand_position, orientation="inverted")
     plots.plot_tier_heatmap(qmccm.track_scores(x), qmccm.qsort_preset("sym7_32"))
+
+
+def test_per_expert_anchors():
+    from qmccm.weights import criterion_weights, rank_weights
+    rng = np.random.default_rng(3)
+    R = np.vstack([rng.permutation(6) + 1 for _ in range(7)]).astype(float)
+    a = np.array([9, 5, 7, 9, 5, 7, 9], dtype=float)
+    cw = criterion_weights(R, "geometric", anchor=a)
+    for i in range(R.shape[0]):
+        np.testing.assert_allclose(cw.individual[i], rank_weights(R[i], "geometric", a[i]))
+        np.testing.assert_allclose(cw.individual[i].max() / cw.individual[i].min(), a[i])
+    np.testing.assert_allclose(criterion_weights(R, "geometric", anchor=9).weights,
+                               criterion_weights(R, "geometric", anchor=np.full(7, 9.0)).weights)
+    with pytest.raises(ValueError):
+        criterion_weights(R, "geometric", anchor=[9, 7])

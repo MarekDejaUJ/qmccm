@@ -66,3 +66,17 @@ test_that("objective weights are normalised and respect direction", {
 test_that("combined weights multiply and renormalise", {
   expect_equal(combine_weights(c(0.5, 0.5), c(0.2, 0.8)), c(0.2, 0.8))
 })
+
+test_that("per-expert anchors give each expert the stated best-to-worst ratio", {
+  x <- simulate_experts(seed = 3)
+  R <- x$criteria_ranks
+  a <- rep(c(9, 5, 7), length.out = nrow(R))
+  cw <- criterion_weights(R, "geometric", anchor = a)
+  for (i in seq_len(nrow(R))) {
+    expect_equal(unname(cw$individual[i, ]), unname(rank_weights(R[i, ], "geometric", anchor = a[i])))
+    expect_equal(max(cw$individual[i, ]) / min(cw$individual[i, ]), a[i])
+  }
+  expect_equal(criterion_weights(R, "geometric", anchor = 9)$weights,
+               criterion_weights(R, "geometric", anchor = rep(9, nrow(R)))$weights)
+  expect_error(criterion_weights(R, "geometric", anchor = c(9, 7)), "one value per expert")
+})

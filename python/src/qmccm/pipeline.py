@@ -22,7 +22,7 @@ class QmccmControl:
     """
 
     criterion_mode: str = "blom"
-    anchor: float = 9
+    anchor: float | tuple = 9
     alpha: float = 3 / 8
     aggregation: str = "mean"
     spread: float = 1.0

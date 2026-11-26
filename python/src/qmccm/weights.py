@@ -126,7 +126,7 @@ class CriterionWeights:
                 f"Kendall's W = {c['W']:.3f}, p = {c['p_value']:.4g}")
 
 
-def criterion_weights(criteria_ranks, mode: str = "blom", anchor: float = 9, alpha: float = 3 / 8,
+def criterion_weights(criteria_ranks, mode: str = "blom", anchor=9, alpha: float = 3 / 8,
                       aggregation: str | None = None, names=None) -> CriterionWeights:
     """Group criterion weights from the criterion ranks of a panel.
 
@@ -139,7 +139,11 @@ def criterion_weights(criteria_ranks, mode: str = "blom", anchor: float = 9, alp
         Experts by criteria.
     mode : str
         A method of :func:`rank_weights`.
-    anchor, alpha : float
+    anchor : float or array_like
+        Ratio of the best to the worst weight in the geometric mode: one value
+        for the panel, or one value per expert, such as the best-to-worst
+        comparison each expert states on the scale of the Best-Worst Method.
+    alpha : float
     aggregation : {"arithmetic", "geometric"}, optional
     names : list of str, optional
 
@@ -148,7 +152,12 @@ def criterion_weights(criteria_ranks, mode: str = "blom", anchor: float = 9, alp
     CriterionWeights
     """
     R = np.asarray(criteria_ranks, dtype=float)
-    W = np.vstack([rank_weights(row, mode, anchor, alpha) for row in R])
+    a = np.atleast_1d(np.asarray(anchor, dtype=float))
+    if a.size not in (1, R.shape[0]):
+        raise ValueError("`anchor` needs one value for the panel or one value per expert.")
+    a = np.broadcast_to(a, (R.shape[0],))
+    W = np.vstack([rank_weights(row, mode, float(ak), alpha) for row, ak in zip(R, a)])
+    anchor = float(a[0]) if np.all(a == a[0]) else a.copy()
     if aggregation is None:
         aggregation = "geometric" if mode == "geometric" else "arithmetic"
     if aggregation == "geometric":

@@ -31,7 +31,9 @@ qmccm_control(
 \item{criterion_mode}{Criterion weighting of [rank_weights()]: `"blom"`
 (Mode 1) or `"geometric"` (Mode 2), or a surrogate scheme.}
 
-\item{anchor}{Ratio of the best to the worst criterion weight in Mode 2.}
+\item{anchor}{Ratio of the best to the worst criterion weight in Mode 2: one
+value for the panel or one value per expert (the stated best-to-worst
+comparison of each expert).}
 
 \item{alpha}{Plotting-position constant of the normal scores.}
 

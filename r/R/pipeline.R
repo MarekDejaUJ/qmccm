@@ -8,7 +8,9 @@
 #'
 #' @param criterion_mode Criterion weighting of [rank_weights()]: `"blom"`
 #'   (Mode 1) or `"geometric"` (Mode 2), or a surrogate scheme.
-#' @param anchor Ratio of the best to the worst criterion weight in Mode 2.
+#' @param anchor Ratio of the best to the worst criterion weight in Mode 2: one
+#'   value for the panel or one value per expert (the stated best-to-worst
+#'   comparison of each expert).
 #' @param alpha Plotting-position constant of the normal scores.
 #' @param aggregation Fuzzy aggregation of the block ratings, see
 #'   [aggregate_tfn()].
@@ -64,7 +66,7 @@ qmccm_control <- function(criterion_mode = c("blom", "geometric", "rank_sum", "r
 #' @export
 print.qmccm_control <- function(x, ...) {
   cat("Q-MCCM settings\n")
-  cat("  criterion weights:", x$criterion_mode, if (x$criterion_mode == "geometric") paste0("(anchor ", x$anchor, ")"), "\n")
+  cat("  criterion weights:", x$criterion_mode, if (x$criterion_mode == "geometric") paste0("(anchor ", if (length(x$anchor) > 1) "per expert" else x$anchor, ")"), "\n")
   cat("  fuzzy aggregation:", x$aggregation, "| MCDA reference:", x$reference, "\n")
   cat("  methods:", paste(x$methods, collapse = ", "), "| primary:", x$primary, "\n")
   cat("  block weights:", x$normalization, "| integration:", x$operator, "\n")
