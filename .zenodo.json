@@ -1,0 +1,15 @@
+{
+  "title": "qmccm: Q-Multi-Criteria Consensus Model",
+  "upload_type": "software",
+  "description": "R and Python implementations of the Q-Multi-Criteria Consensus Model, which derives consensus-weighted priority structures from within-block expert rankings, criterion rankings, block evaluations and stakeholder demand, with Q-factor, clustering, meta-consensus and robustness diagnostics, together with the data of the article that introduces the model.",
+  "creators": [
+    {
+      "name": "Deja, Marek",
+      "affiliation": "Jagiellonian University",
+      "orcid": "0000-0003-0015-2322"
+    }
+  ],
+  "license": "MIT",
+  "keywords": ["multi-criteria decision making", "Q methodology", "best-worst method", "fuzzy TOPSIS", "consensus", "group decision making", "R", "Python"],
+  "access_right": "open"
+}
