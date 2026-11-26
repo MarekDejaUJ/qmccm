@@ -32,7 +32,7 @@ The R package documents every function and installs three vignettes: getting sta
 
 ## Citation
 
-The file [`CITATION.cff`](CITATION.cff) gives the citation of the software; every release is archived on Zenodo.
+The file [`CITATION.cff`](CITATION.cff) gives the citation of the software. Every release is archived on Zenodo: <https://doi.org/10.5281/zenodo.24561323> resolves to the latest version, and <https://doi.org/10.5281/zenodo.24561324> to version 0.3.0.
 
 ## License
 
