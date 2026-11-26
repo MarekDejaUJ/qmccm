@@ -13,7 +13,7 @@ authors:
     given-names: Marek
     orcid: "https://orcid.org/0000-0003-0015-2322"
     affiliation: Jagiellonian University
-version: 0.3.0
+version: 0.3.1
 doi: 10.5281/zenodo.24561323
 identifiers:
   - type: doi

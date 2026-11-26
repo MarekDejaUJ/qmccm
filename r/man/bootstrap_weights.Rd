@@ -15,7 +15,9 @@ bootstrap_weights(
 \arguments{
 \item{experts}{A `qmccm_experts` object.}
 
-\item{control}{A [qmccm_control()] object.}
+\item{control}{A [qmccm_control()] object. When the control holds one
+anchor per expert, the anchors follow the experts into every resample or
+reduced panel.}
 
 \item{n_boot}{Number of bootstrap resamples.}
 
@@ -32,4 +34,7 @@ A list with the bootstrap `block_weights` and `criterion_weights`
 Resamples the experts with replacement, repeats the derivation of the
 criterion and the block weights in every resample and returns percentile
 intervals and the probability that every block holds the largest weight.
+The criterion weights are the weights that enter the block scores:
+subjective, objective or combined, as `weights_source` of the control sets
+them in [qmccm()].
 }

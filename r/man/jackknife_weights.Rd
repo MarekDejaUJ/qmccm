@@ -9,7 +9,9 @@ jackknife_weights(experts, control = qmccm_control())
 \arguments{
 \item{experts}{A `qmccm_experts` object.}
 
-\item{control}{A [qmccm_control()] object.}
+\item{control}{A [qmccm_control()] object. When the control holds one
+anchor per expert, the anchors follow the experts into every resample or
+reduced panel.}
 }
 \value{
 A data frame with one row per expert.

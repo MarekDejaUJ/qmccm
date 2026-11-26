@@ -22,7 +22,7 @@ from .sensitivity import bootstrap_weights, jackknife_weights, oat_sensitivity, 
 from .simulate import simulate_experts, simulate_stakeholders
 from .weights import CriterionWeights, combine_weights, criterion_weights, kendall_w, objective_weights, rank_weights
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "Design", "ExpertData", "StakeholderData", "QFactor", "QmccmControl", "QmccmResult", "CriterionWeights",

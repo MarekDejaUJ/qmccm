@@ -1,3 +1,10 @@
+# qmccm 0.3.1
+
+* `bootstrap_weights()`, `jackknife_weights()` and `subgroup_weights()` carry one anchor per expert, the stated best-to-worst ratios of `qmccm_control(anchor = )`, into every resample, reduced panel and subgroup together with the experts. In 0.3.0 the bootstrap paired the anchors with the wrong experts, and the jackknife and the subgroup weights stopped with an error.
+* The same three functions derive the criterion weights as `qmccm()` does, from `weights_source`, `objective` and `combine` of the control. In 0.3.0 they used the subjective weights under every control, so the intervals under objective or combined weights described other weights than the model used. The `criterion_weights` they return are the weights that enter the block scores.
+* Results under subjective weights with one anchor for the panel, the default, are unchanged.
+* `subgroup_weights()` checks that `groups` has one entry per expert.
+
 # qmccm 0.3.0
 
 The package is rewritten around a documented and tested set of functions; code written for 0.2.x needs to be adapted.

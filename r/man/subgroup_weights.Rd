@@ -12,12 +12,14 @@ subgroup_weights(experts, groups, control = qmccm_control())
 \item{groups}{A vector with the group of every expert; `NA` leaves an expert
 out.}
 
-\item{control}{A [qmccm_control()] object.}
+\item{control}{A [qmccm_control()] object. When the control holds one
+anchor per expert, every subgroup uses the anchors of its own experts.}
 }
 \value{
 A list with the matrix of block `weights` (groups by blocks), the
-  criterion weights of every group and the Spearman correlations of the
-  block weights between groups.
+  criterion weights of every group, subjective, objective or combined as
+  `weights_source` of the control sets them, and the Spearman correlations
+  of the block weights between groups.
 }
 \description{
 Repeats the derivation of criterion and block weights within every subgroup

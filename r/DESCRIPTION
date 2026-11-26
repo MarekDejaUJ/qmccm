@@ -1,7 +1,7 @@
 Package: qmccm
 Type: Package
 Title: Q-Multi-Criteria Consensus Model
-Version: 0.3.0
+Version: 0.3.1
 Authors@R: person("Marek", "Deja", email = "marek.deja@uj.edu.pl",
     role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0003-0015-2322"))
 Description: Builds consensus-weighted priority structures from two

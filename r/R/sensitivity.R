@@ -84,9 +84,14 @@ rank_acceptability <- function(fm, weights, type = NULL, method = "topsis", n_dr
 #' Resamples the experts with replacement, repeats the derivation of the
 #' criterion and the block weights in every resample and returns percentile
 #' intervals and the probability that every block holds the largest weight.
+#' The criterion weights are the weights that enter the block scores:
+#' subjective, objective or combined, as `weights_source` of the control sets
+#' them in [qmccm()].
 #'
 #' @param experts A `qmccm_experts` object.
-#' @param control A [qmccm_control()] object.
+#' @param control A [qmccm_control()] object. When the control holds one
+#'   anchor per expert, the anchors follow the experts into every resample or
+#'   reduced panel.
 #' @param n_boot Number of bootstrap resamples.
 #' @param level Confidence level of the percentile intervals.
 #' @param seed Optional seed.
@@ -98,13 +103,13 @@ rank_acceptability <- function(fm, weights, type = NULL, method = "topsis", n_dr
 bootstrap_weights <- function(experts, control = qmccm_control(), n_boot = 1000, level = 0.95, seed = NULL) {
   n <- nrow(experts$rankings)
   type <- experts$design$criteria$type
+  .anchor_subset(control$anchor, seq_len(n), n)
   .with_seed(seed, {
     bw <- cw <- NULL
     for (b in seq_len(n_boot)) {
       idx <- sample.int(n, n, replace = TRUE)
-      w <- criterion_weights(experts$criteria_ranks[idx, , drop = FALSE], control$criterion_mode,
-                             control$anchor, control$alpha)$weights
       fm <- fuzzy_matrix(experts, control$aggregation, control$spread, subset = idx)
+      w <- .panel_weights(experts, idx, control, fm)
       ms <- mcdm_scores(fm, w, type, control$primary, control$reference, experts$design$scale,
                         control$vikor_v, control$waspas_lambda, control$promethee, control$normalization)
       bw <- rbind(bw, ms$weight[, 1])
@@ -144,10 +149,25 @@ jackknife_weights <- function(experts, control = qmccm_control()) {
   do.call(rbind, out)
 }
 
-.block_weight_vector <- function(experts, idx, control) {
+.anchor_subset <- function(anchor, idx, n) {
+  if (length(anchor) == 1L) return(anchor)
+  if (length(anchor) != n) {
+    stop("`anchor` needs one value for the panel or one value per expert.", call. = FALSE)
+  }
+  anchor[idx]
+}
+
+.panel_weights <- function(experts, idx, control, fm) {
   w <- criterion_weights(experts$criteria_ranks[idx, , drop = FALSE], control$criterion_mode,
-                         control$anchor, control$alpha)$weights
+                         .anchor_subset(control$anchor, idx, nrow(experts$criteria_ranks)), control$alpha)$weights
+  if (control$weights_source == "subjective") return(w)
+  wo <- objective_weights(defuzzify(fm), control$objective, experts$design$criteria$type)
+  if (control$weights_source == "objective") wo else combine_weights(w, wo, control$combine)
+}
+
+.block_weight_vector <- function(experts, idx, control) {
   fm <- fuzzy_matrix(experts, control$aggregation, control$spread, subset = idx)
+  w <- .panel_weights(experts, idx, control, fm)
   mcdm_scores(fm, w, experts$design$criteria$type, control$primary, control$reference, experts$design$scale,
               control$vikor_v, control$waspas_lambda, control$promethee, control$normalization)$weight[, 1]
 }

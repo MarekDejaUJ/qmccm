@@ -347,20 +347,24 @@ print.qmccm_gao_soranzo <- function(x, ...) {
 #' @param experts A `qmccm_experts` object.
 #' @param groups A vector with the group of every expert; `NA` leaves an expert
 #'   out.
-#' @param control A [qmccm_control()] object.
+#' @param control A [qmccm_control()] object. When the control holds one
+#'   anchor per expert, every subgroup uses the anchors of its own experts.
 #'
 #' @return A list with the matrix of block `weights` (groups by blocks), the
-#'   criterion weights of every group and the Spearman correlations of the
-#'   block weights between groups.
+#'   criterion weights of every group, subjective, objective or combined as
+#'   `weights_source` of the control sets them, and the Spearman correlations
+#'   of the block weights between groups.
 #' @export
 subgroup_weights <- function(experts, groups, control = qmccm_control()) {
+  n <- nrow(experts$criteria_ranks)
+  if (length(groups) != n) stop("`groups` needs one entry per expert.", call. = FALSE)
+  .anchor_subset(control$anchor, seq_len(n), n)
   lv <- sort(unique(stats::na.omit(groups)))
   bw <- cw <- list()
   for (g in lv) {
     sel <- which(groups == g)
-    w <- criterion_weights(experts$criteria_ranks[sel, , drop = FALSE], control$criterion_mode,
-                           control$anchor, control$alpha)$weights
     fm <- fuzzy_matrix(experts, control$aggregation, control$spread, subset = sel)
+    w <- .panel_weights(experts, sel, control, fm)
     ms <- mcdm_scores(fm, w, experts$design$criteria$type, control$primary, control$reference,
                       experts$design$scale, control$vikor_v, control$waspas_lambda, control$promethee,
                       control$normalization)

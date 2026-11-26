@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 from scipy.stats import kendalltau, spearmanr
 
-from .fuzzy import fuzzy_matrix
+from .fuzzy import defuzzify, fuzzy_matrix
 from .mcdm import mcdm_scores
 from .pipeline import QmccmControl
-from .weights import criterion_weights
+from .weights import combine_weights, criterion_weights, objective_weights
 
 
 def _scores(fm, w, types, method, **kw):
@@ -60,9 +60,28 @@ def rank_acceptability(fm, weights, types=None, method: str = "topsis", n_draws:
             "mean_spearman": float(np.nanmean(rho)), "concentration": concentration, "method": method}
 
 
+def _anchor_subset(anchor, idx, n):
+    a = np.atleast_1d(np.asarray(anchor, dtype=float))
+    if a.size == 1:
+        return anchor
+    if a.size != n:
+        raise ValueError("`anchor` needs one value for the panel or one value per expert.")
+    return a[np.asarray(idx)]
+
+
+def _panel_weights(experts, idx, ctl, fm):
+    n = experts.criteria_ranks.shape[0]
+    w = criterion_weights(experts.criteria_ranks[idx], ctl.criterion_mode, _anchor_subset(ctl.anchor, idx, n),
+                          ctl.alpha).weights
+    if ctl.weights_source == "subjective":
+        return w
+    wo = objective_weights(defuzzify(fm), ctl.objective, experts.design.criterion_types)
+    return wo if ctl.weights_source == "objective" else combine_weights(w, wo, ctl.combine)
+
+
 def _block_weight_vector(experts, idx, ctl):
-    w = criterion_weights(experts.criteria_ranks[idx], ctl.criterion_mode, ctl.anchor, ctl.alpha).weights
     fm = fuzzy_matrix(experts, ctl.aggregation, ctl.spread, subset=idx)
+    w = _panel_weights(experts, idx, ctl, fm)
     d = experts.design
     return mcdm_scores(fm, w, d.criterion_types, (ctl.primary,), ctl.reference, d.scale, ctl.vikor_v,
                        ctl.waspas_lambda, ctl.promethee, ctl.normalization, blocks=d.block_ids)["weight"][ctl.primary], w
@@ -70,9 +89,15 @@ def _block_weight_vector(experts, idx, ctl):
 
 def bootstrap_weights(experts, control: QmccmControl | None = None, n_boot: int = 1000, level: float = 0.95,
                       seed=None) -> dict:
-    """Percentile intervals of criterion and block weights over resampled experts."""
+    """Percentile intervals of criterion and block weights over resampled experts.
+
+    When the control holds one anchor per expert, the anchors follow the experts into every resample. The criterion
+    weights are the weights that enter the block scores: subjective, objective or combined, as ``weights_source``
+    of the control sets them in :func:`qmccm`.
+    """
     ctl = control or QmccmControl()
     n = experts.rankings.shape[0]
+    _anchor_subset(ctl.anchor, np.arange(n), n)
     rng = np.random.default_rng(seed)
     bw, cw = [], []
     for _ in range(n_boot):
@@ -95,7 +120,10 @@ def bootstrap_weights(experts, control: QmccmControl | None = None, n_boot: int 
 
 
 def jackknife_weights(experts, control: QmccmControl | None = None) -> pd.DataFrame:
-    """Leave-one-expert-out change of the primary block weights."""
+    """Leave-one-expert-out change of the primary block weights.
+
+    When the control holds one anchor per expert, every reduced panel keeps the anchors of its experts.
+    """
     ctl = control or QmccmControl()
     n = experts.rankings.shape[0]
     full, _ = _block_weight_vector(experts, np.arange(n), ctl)
@@ -108,9 +136,17 @@ def jackknife_weights(experts, control: QmccmControl | None = None) -> pd.DataFr
 
 
 def subgroup_weights(experts, groups, control: QmccmControl | None = None) -> dict:
-    """Criterion and block weights derived within every subgroup of experts."""
+    """Criterion and block weights derived within every subgroup of experts.
+
+    When the control holds one anchor per expert, every subgroup uses the anchors of its own experts. The criterion
+    weights of every group are subjective, objective or combined, as ``weights_source`` of the control sets them.
+    """
     ctl = control or QmccmControl()
     g = np.asarray(groups, dtype=object)
+    n = experts.criteria_ranks.shape[0]
+    if g.shape[0] != n:
+        raise ValueError("`groups` needs one entry per expert.")
+    _anchor_subset(ctl.anchor, np.arange(n), n)
     levels = sorted({x for x in g if x is not None and x == x})
     bw, cw = {}, {}
     for lv in levels:
