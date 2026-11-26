@@ -1,0 +1,17 @@
+"quantity","value"
+"spearman_blom_geometric",1
+"cosine_blom_geometric",0.986871698525511
+"spearman_blom_entropy",-0.828571428571429
+"spearman_blom_merec",-0.6
+"spearman_blom_linear",1
+"kendall_W",0.69015873015873
+"kendall_chisq",51.7619047619048
+"kendall_p",6.03668712032577e-10
+"mean_xi_linear",0.0990593971494442
+"max_xi_linear",0.0990593971494442
+"mean_cr_linear",0.21670703957717
+"max_cr_linear",0.21670703957717
+"max_xi_geometric",0
+"max_cr_geometric",0
+"best_worst_ratio_blom",2.32433102507168
+"best_worst_ratio_geometric",3.87678193848493

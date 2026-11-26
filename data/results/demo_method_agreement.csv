@@ -1,0 +1,13 @@
+"level","a","b","spearman"
+"block","topsis","vikor",1
+"block","topsis","promethee",0.9
+"block","vikor","promethee",0.9
+"block","topsis","waspas",1
+"block","vikor","waspas",1
+"block","promethee","waspas",0.9
+"item","topsis","vikor",0.998533724340176
+"item","topsis","promethee",0.943548387096774
+"item","vikor","promethee",0.950879765395894
+"item","topsis","waspas",0.998533724340176
+"item","vikor","waspas",0.996700879765396
+"item","promethee","waspas",0.935483870967742

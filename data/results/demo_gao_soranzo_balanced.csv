@@ -1,0 +1,12 @@
+"analysis","target","statistic","df1","df2","p_value"
+1,"Preference: knowledge_type",0.544055722486974,2,NA,0.761833035178459
+1,"Preference: orientation",2.42569998674503,1,NA,0.119359913855171
+1,"Preference: tool_mediated",0.391447597991828,1,NA,0.53153946270542
+1,"Preference: block (ratings)",26.3960683209797,4,84,2.67393000938723e-09
+2,"Dominance: variable",2.2138067649555,2,42,0.128721584677869
+4,"Preference x factor: all",61.1214246497777,4,NA,1.68576902991072e-12
+4,"Preference x factor: knowledge_type",32.8906943648556,2,NA,7.20902390581998e-08
+4,"Preference x factor: orientation",6.68437764892906,1,NA,0.00972614731975323
+4,"Preference x factor: tool_mediated",16.1487139863498,1,NA,5.85583152506384e-05
+4,"Preference x factor: block (ratings)",18.0030093078592,4,80,9.79523532613778e-08
+5,"Dominance x factor",0.928257616215577,2,40,0.392633852409435

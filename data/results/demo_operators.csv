@@ -1,0 +1,6 @@
+"operator","spearman","top8_overlap","block_e_items_in_top8"
+"multiplicative",1,8,0
+"geometric",1,8,0
+"additive_25",0.689149560117302,5,0
+"additive_50",0.976539589442815,7,0
+"additive_75",0.988269794721408,8,0

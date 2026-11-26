@@ -1,0 +1,7 @@
+"id","label","type"
+"CR1","Curricular urgency","max"
+"CR2","Prerequisite dependency","max"
+"CR3","Self-study difficulty","max"
+"CR4","Cross-disciplinary transfer","max"
+"CR5","Assessment feasibility","max"
+"CR6","Practice relevance","max"

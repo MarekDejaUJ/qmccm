@@ -1,0 +1,7 @@
+"quantity","value"
+"acceptability_mean_spearman",0.9559
+"oat_min_spearman",0.9
+"oat_share_top_unchanged",1
+"jackknife_max_change",0.00548477729117666
+"jackknife_min_spearman",0.9
+"jackknife_share_top_unchanged",1
