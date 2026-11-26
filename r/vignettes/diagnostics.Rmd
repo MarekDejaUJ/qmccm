@@ -41,7 +41,7 @@ Within-block rankings carry the preferences of the experts inside every block an
 
 ## Fuzzy clustering
 
-`fuzzy_cmeans()` assigns graded memberships. The normalised membership entropy marks experts whose membership is spread over the clusters.
+`fuzzy_cmeans()` assigns graded memberships. The normalized membership entropy marks experts whose membership is spread over the clusters.
 
 ```{r}
 fc <- fuzzy_cmeans(z, k = 3, seed = 1)

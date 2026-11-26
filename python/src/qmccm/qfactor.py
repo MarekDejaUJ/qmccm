@@ -13,7 +13,7 @@ from .scores import blom_scores
 
 
 def varimax(x, normalize: bool = True, eps: float = 1e-10, max_iter: int = 1000) -> np.ndarray:
-    """Varimax rotation with Kaiser normalisation, as in ``stats::varimax`` of R."""
+    """Varimax rotation with Kaiser normalization, as in ``stats::varimax`` of R."""
     x = np.asarray(x, dtype=float)
     nc = x.shape[1]
     if nc < 2:
@@ -106,7 +106,7 @@ def q_factor(z, nfactors=None, blocks=None, rotation: str = "varimax", n_paralle
     and Brown's flagging rule (squared loading above the sum of the other
     squared loadings and absolute loading above ``1.96 / sqrt(m)``). Factor
     scores weight the flagged profiles by ``l / (1 - l^2)`` and are
-    standardised. The number of factors follows a parallel analysis that
+    standardized. The number of factors follows a parallel analysis that
     permutes every respondent's scores within blocks. Distinguishing and
     consensus items use the standard error of differences of Brown (1980).
 

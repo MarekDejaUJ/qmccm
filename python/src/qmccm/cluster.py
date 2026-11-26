@@ -9,7 +9,7 @@ import pandas as pd
 
 
 def membership_entropy(u) -> np.ndarray:
-    """Normalised membership entropy ``-sum u log u / log k`` of every row."""
+    """Normalized membership entropy ``-sum u log u / log k`` of every row."""
     u = np.asarray(u, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
         t = np.where(u > 0, u * np.log(u), 0.0)

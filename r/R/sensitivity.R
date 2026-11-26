@@ -1,6 +1,6 @@
 #' One-at-a-time weight sensitivity
 #'
-#' Multiplies the weight of one criterion by `1 + delta`, renormalises all
+#' Multiplies the weight of one criterion by `1 + delta`, renormalizes all
 #' weights, recomputes the block scores of one method and compares the block
 #' ranking with the baseline ranking.
 #'

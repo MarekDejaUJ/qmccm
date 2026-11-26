@@ -6,7 +6,7 @@
 #' a factor when the squared loading exceeds the sum of the squared loadings on
 #' the other factors and the absolute loading exceeds `1.96 / sqrt(m)` for `m`
 #' items. Factor scores are weighted averages of the flagged profiles with
-#' weights `l / (1 - l^2)`, standardised over items. When `blocks` is given, the
+#' weights `l / (1 - l^2)`, standardized over items. When `blocks` is given, the
 #' factor arrays are within-block rankings of the factor scores expressed as
 #' Blom scores, the form in which the respondents answered.
 #'

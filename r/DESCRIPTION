@@ -12,8 +12,9 @@ Description: Builds consensus-weighted priority structures from two
     the criterion ranks either as null-anchored normal-score weights or by
     a geometric propagation into multiplicatively consistent Best-Worst
     Method vectors (Rezaei 2015 <doi:10.1016/j.omega.2014.11.009>). Block
-    weights come from scale-anchored fuzzy TOPSIS, VIKOR, PROMETHEE and
-    WASPAS scores, and stakeholder demand is gated by the block weights.
+    weights come from fuzzy TOPSIS, VIKOR and WASPAS scores against the
+    bounds of the rating scale and from PROMETHEE net flows with thresholds
+    in scale units, and stakeholder demand is gated by the block weights.
     The package reports Q-factor analysis with distinguishing and consensus
     items, fuzzy c-means memberships, the five analyses of the
     multivariate Q protocol of Gao and Soranzo (2020)
@@ -21,7 +22,7 @@ Description: Builds consensus-weighted priority structures from two
     perturbation, bootstrap intervals and a data-generating process for
     simulation studies.
 License: MIT + file LICENSE
-URL: https://github.com/MarekDejaUJ/qmccm, https://marekdejauj.github.io/qmccm/
+URL: https://github.com/MarekDejaUJ/qmccm
 BugReports: https://github.com/MarekDejaUJ/qmccm/issues
 Encoding: UTF-8
 Language: en-US
@@ -40,4 +41,3 @@ Suggests:
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0
-LazyData: true

@@ -1,6 +1,6 @@
 #' Fuzzy c-means clustering of respondents
 #'
-#' Minimises `sum_r sum_c u_rc^m ||x_r - mu_c||^2` subject to memberships in
+#' Minimizes `sum_r sum_c u_rc^m ||x_r - mu_c||^2` subject to memberships in
 #' `[0, 1]` that sum to one over clusters (Dunn 1973; Bezdek, Ehrlich and Full
 #' 1984) by alternating the membership and centroid updates from several random
 #' starts and keeping the start with the smallest objective. Clusters are
@@ -16,7 +16,7 @@
 #' @param seed Optional seed.
 #'
 #' @return A list with the `membership` matrix, `centers`, `objective`, hard
-#'   `cluster` labels, normalised membership `entropy` and the
+#'   `cluster` labels, normalized membership `entropy` and the
 #'   `partition_coefficient`.
 #' @examples
 #' x <- simulate_experts(seed = 3)
@@ -85,7 +85,7 @@ fuzzy_cmeans <- function(x, k, m = 2, n_start = 50, max_iter = 1000, tol = 1e-9,
   list(membership = u, centers = centers, objective = sum(um * matrix(d2, nrow = nrow(x))), iterations = it)
 }
 
-#' Normalised membership entropy
+#' Normalized membership entropy
 #'
 #' Computes `H_r = -sum_c u_rc log(u_rc) / log(k)` for every row of a membership
 #' matrix, with `0 log 0 = 0`. Values near one mark respondents whose membership

@@ -33,11 +33,11 @@ A data frame with `S`, `R`, `Q`, the `score` in `[0, 1]` and the
 }
 \description{
 Computes the group utility `S`, the individual regret `R` and the compromise
-index `Q` of every block from normalised fuzzy differences to the ideal
+index `Q` of every block from normalized fuzzy differences to the ideal
 evaluation (Opricovic 2011), defuzzified by the graded mean integration
 representation. With `reference = "scale"` the ideal and the anti-ideal are
 the scale bounds and `Q = v S + (1 - v) R / max(w)`, which uses the
 theoretical ranges `0 <= S <= 1` and `0 <= R <= max(w)`; with
-`reference = "sample"` the classical range normalisation over the observed
+`reference = "sample"` the classical range normalization over the observed
 blocks applies. The score is `1 - Q`.
 }

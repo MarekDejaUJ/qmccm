@@ -52,7 +52,7 @@ comparison of each expert).}
 
 \item{promethee}{A list of arguments of [fuzzy_promethee()].}
 
-\item{normalization}{Block weight normalisation, see [block_weights()].}
+\item{normalization}{Block weight normalization, see [block_weights()].}
 
 \item{objective}{Optional objective weighting method of
 [objective_weights()].}
@@ -79,7 +79,7 @@ A list of class `qmccm_control`.
 \description{
 Collects every choice that has to be fixed before the data are seen: the
 criterion weighting mode, the fuzzy aggregation, the reference of the MCDA
-scores, the methods and the primary method, the normalisation of block
+scores, the methods and the primary method, the normalization of block
 weights, the integration operator, the ranking scope of stakeholder ratings
 and the forced distribution of tiers.
 }

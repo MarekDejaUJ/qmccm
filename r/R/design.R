@@ -96,7 +96,7 @@ print.qmccm_design <- function(x, ...) {
 #'
 #' The design used by the data-generating process of the package and by the
 #' article that introduces Q-MCCM: 32 competency items of a training programme in
-#' evidence synthesis, organised in five blocks (A to D with six items, E with
+#' evidence synthesis, organized in five blocks (A to D with six items, E with
 #' eight), six benefit criteria and three categorical item variables (knowledge
 #' type, orientation and tool mediation).
 #'

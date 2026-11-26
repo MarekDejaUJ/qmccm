@@ -28,8 +28,8 @@ def rank_weights(ranks, method: str = "blom", anchor: float = 9, alpha: float = 
     ``"blom"`` gives null-anchored normal-score weights: the criteria and a
     virtual criterion of no importance ranked below them are scored as a
     ranking of ``J + 1`` objects, and ``w_j = (z_j - z_0) / sum(z_k - z_0)``.
-    The best criterion receives ``2 / (J + 1)`` and the median criterion
-    ``1 / (J + 1)``. ``"geometric"`` gives weights proportional to
+    The best criterion receives ``2 / (J + 1)`` and, for even ``J``, the
+    median criterion ``1 / (J + 1)``. ``"geometric"`` gives weights proportional to
     ``anchor ** ((z_j - z_W) / (z_B - z_W))``, the exact solution of the
     Best-Worst Method for the vectors of :func:`qmccm.bwm_vectors`.
     ``"rank_sum"``, ``"rank_reciprocal"``, ``"roc"`` and ``"equal"`` are
@@ -131,7 +131,7 @@ def criterion_weights(criteria_ranks, mode: str = "blom", anchor=9, alpha: float
     """Group criterion weights from the criterion ranks of a panel.
 
     Interval-type modes are aggregated by the arithmetic mean; the geometric
-    mode by the normalised geometric mean, which preserves the ratio structure.
+    mode by the normalized geometric mean, which preserves the ratio structure.
 
     Parameters
     ----------

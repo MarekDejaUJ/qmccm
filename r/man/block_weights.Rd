@@ -19,7 +19,7 @@ Turns method scores into strategic block weights. `"proportional"` divides
 every score in `[0, 1]` by the sum of the scores, so the ratio of two block
 weights equals the ratio of their scores and no block receives a weight of
 zero unless its score is zero. `"shift"` subtracts the smallest observed
-score before normalising, which gives the lowest block an almost null weight
+score before normalizing, which gives the lowest block an almost null weight
 whatever its score.
 }
 \examples{

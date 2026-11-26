@@ -39,7 +39,7 @@ Because Blom scores are symmetric, the denominator equals $(J+1)|z_0|$. The most
 $$a_{Bj} = 9^{t_j}, \qquad a_{jW} = 9^{1 - t_j}.$$
 Every pair satisfies $a_{Bj}\, a_{jW} = 9 = a_{BW}$, the consistency condition of the method, so the comparison system is fully consistent and the weights solve the Best-Worst Method exactly:
 $$w_j \propto 9^{(z_j - z_W)/(z_B - z_W)}.$$
-Distances between normal scores are read as log-ratios of importance, a ratio reading in the tradition of the logarithmic scale of comparative judgement, and the panel weights are the normalised geometric mean of the individual weights, which preserves the ratio structure (Aczél and Saaty 1983).
+Distances between normal scores are read as log-ratios of importance, a ratio reading in the tradition of the logarithmic scale of comparative judgment, and the panel weights are the normalized geometric mean of the individual weights, which preserves the ratio structure (Aczél and Saaty 1983).
 
 ```{r}
 r <- c(CR1 = 2, CR2 = 5, CR3 = 1, CR4 = 6, CR5 = 3, CR6 = 4)
@@ -68,7 +68,7 @@ plot_criterion_weights(w)
 
 ## Block scores
 
-Every expert rates every block on every criterion. A rating $x$ becomes the triangular fuzzy number $(x-1, x, x+1)$, truncated at the scale bounds, and the panel evaluation of a block on a criterion averages the three vertices over the experts (Chen 2000). The average keeps the spread of a single judgement; the envelope of minimum, geometric mean and maximum widens with every additional expert until it covers the whole scale.
+Every expert rates every block on every criterion. A rating $x$ becomes the triangular fuzzy number $(x-1, x, x+1)$, truncated at the scale bounds, and the panel evaluation of a block on a criterion averages the three vertices over the experts (Chen 2000). The average keeps the spread of a single judgment; the envelope of minimum, geometric mean and maximum widens with every additional expert until it covers the whole scale.
 
 The scores of the blocks use the bounds of the rating scale as the ideal and the anti-ideal evaluation. With the scale as reference, the closeness coefficient of fuzzy TOPSIS, the compromise index of fuzzy VIKOR and the score of WASPAS of a block depend only on its own evaluations, which removes rank reversal through the addition or removal of blocks (Aires and Ferreira 2019). PROMETHEE compares blocks in pairs, so its net flows remain relative; its preference thresholds are fixed in scale units. Every method yields a score in $[0, 1]$, and the block weights are proportional to the scores of the primary method,
 $$W_b = \frac{\sigma_b}{\sum_g \sigma_g}.$$

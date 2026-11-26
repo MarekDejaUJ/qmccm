@@ -34,11 +34,11 @@ fuzzy_cmeans(
 }
 \value{
 A list with the `membership` matrix, `centers`, `objective`, hard
-  `cluster` labels, normalised membership `entropy` and the
+  `cluster` labels, normalized membership `entropy` and the
   `partition_coefficient`.
 }
 \description{
-Minimises `sum_r sum_c u_rc^m ||x_r - mu_c||^2` subject to memberships in
+Minimizes `sum_r sum_c u_rc^m ||x_r - mu_c||^2` subject to memberships in
 `[0, 1]` that sum to one over clusters (Dunn 1973; Bezdek, Ehrlich and Full
 1984) by alternating the membership and centroid updates from several random
 starts and keeping the start with the smallest objective. Clusters are

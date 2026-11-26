@@ -9,7 +9,7 @@ combine_weights(subjective, objective, method = c("multiplicative", "average"))
 \arguments{
 \item{subjective, objective}{Numeric weight vectors of equal length.}
 
-\item{method}{`"multiplicative"`, the normalised product, under which a
+\item{method}{`"multiplicative"`, the normalized product, under which a
 criterion is influential only when it is both judged important and
 informative, or `"average"`, the arithmetic mean.}
 }

@@ -1,6 +1,6 @@
 #' Dominance of item variables
 #'
-#' Measures how strongly each categorical item variable organises the scores of
+#' Measures how strongly each categorical item variable organizes the scores of
 #' every respondent, following the logic of the dominance index of Gao and
 #' Soranzo (2020) with level means in place of level sums, which keeps the index
 #' comparable when the levels of a variable hold different numbers of items.

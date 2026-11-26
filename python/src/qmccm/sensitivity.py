@@ -18,7 +18,7 @@ def _scores(fm, w, types, method, **kw):
 
 def oat_sensitivity(fm, weights, types=None, method: str = "topsis",
                     delta=(-0.5, -0.3, -0.1, 0.1, 0.3, 0.5), blocks=None, names=None, **kw) -> pd.DataFrame:
-    """One-at-a-time perturbation ``w_j (1 + delta)`` with renormalisation."""
+    """One-at-a-time perturbation ``w_j (1 + delta)`` with renormalization."""
     w0 = np.asarray(weights, dtype=float)
     blocks = list(blocks) if blocks is not None else [f"B{k + 1}" for k in range(np.shape(fm)[0])]
     names = list(names) if names is not None else [f"C{k + 1}" for k in range(len(w0))]

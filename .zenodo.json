@@ -10,6 +10,17 @@
     }
   ],
   "license": "MIT",
-  "keywords": ["multi-criteria decision making", "Q methodology", "best-worst method", "fuzzy TOPSIS", "consensus", "group decision making", "R", "Python"],
-  "access_right": "open"
+  "keywords": [
+    "multi-criteria decision making",
+    "Q methodology",
+    "best-worst method",
+    "fuzzy TOPSIS",
+    "consensus",
+    "group decision making",
+    "R",
+    "Python"
+  ],
+  "access_right": "open",
+  "version": "0.3.0",
+  "notes": "Code under the MIT license; data in data/ under CC BY 4.0."
 }

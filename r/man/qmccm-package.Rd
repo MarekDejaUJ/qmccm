@@ -10,7 +10,8 @@ constituencies into one priority structure. An expert panel ranks items within
 thematic blocks, ranks the evaluation criteria and rates every block on every
 criterion. Stakeholders rate the same items. The package converts ranks into
 Blom normal scores, derives criterion weights from the criterion ranks, scores
-the blocks with scale-anchored fuzzy TOPSIS, VIKOR, PROMETHEE and WASPAS,
+the blocks with fuzzy TOPSIS, VIKOR and WASPAS against the bounds of the
+rating scale and with PROMETHEE thresholds in scale units,
 gates stakeholder demand by the strategic block weights and maps the
 integrated scores onto a declared forced distribution of tiers.
 }
@@ -28,7 +29,6 @@ The main entry point is [qmccm()], configured by [qmccm_control()].
 Useful links:
 \itemize{
   \item \url{https://github.com/MarekDejaUJ/qmccm}
-  \item \url{https://marekdejauj.github.io/qmccm/}
   \item Report bugs at \url{https://github.com/MarekDejaUJ/qmccm/issues}
 }
 

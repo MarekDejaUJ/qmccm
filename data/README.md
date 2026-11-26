@@ -5,7 +5,8 @@ disagreement. *Soft Computing* (under review).
 
 The folder holds the data sets and result files of the numerical studies of the article. All data are
 simulated with the R package `qmccm` 0.3.0 from fixed seeds; they describe no real persons. Every table and
-figure of Section 4 of the article is computed from these files.
+figure of Section 4 of the article and of its Online Resource 1 is computed from these files. The data are
+released under the Creative Commons Attribution 4.0 International license (CC BY 4.0).
 
 ## `design/`
 
@@ -53,14 +54,27 @@ Advanced 17), seed 202, and serves the standard and the edge scenario.
 | `demo_consensus_items_balanced.csv` | Distinguishing and consensus items | Table 11 |
 | `demo_polarized_block_means.csv`, `demo_gao_soranzo_polarized.csv`, `demo_polarized_summary.csv` | Block ratings and tests of the polarized panel | Table 12 |
 | `demo_polarized_subgroup_weights.csv` | Subgroup block weights | Table 13 |
-| `demo_presets.csv`, `demo_edge_blocks.csv`, `demo_edge_summary.csv` | Forced distributions and the edge case | Table 14 |
-| `demo_oat.csv`, `demo_acceptability.csv`, `demo_bootstrap_blocks.csv`, `demo_bootstrap_criteria.csv`, `demo_jackknife.csv`, `demo_sensitivity_summary.csv`, `demo_plotting_positions.csv`, `demo_modes.csv`, `demo_operators.csv`, `demo_block_weight_variants.csv`, `demo_aggregation_spread.csv` | Robustness and specification checks | Table 15 |
-| `mc_summary.csv`, `mc_replicates.csv`, `mc_reference_weights.csv` | Monte Carlo recovery, 9 conditions by 500 replicates | Table 16, Fig. 3 |
+| `demo_presets.csv`, `demo_edge_blocks.csv`, `demo_edge_summary.csv` | Forced distributions and the edge case | Section 4.8; Online Resource 1, Table S8 |
+| `demo_oat.csv`, `demo_oat_orders.csv`, `demo_acceptability.csv`, `demo_bootstrap_blocks.csv`, `demo_bootstrap_criteria.csv`, `demo_jackknife.csv`, `demo_sensitivity_summary.csv`, `demo_plotting_positions.csv`, `demo_modes.csv`, `demo_links.csv`, `demo_operators.csv`, `demo_block_weight_variants.csv`, `demo_aggregation_spread.csv` | Robustness and specification checks | Table 14 |
+| `mc_summary.csv`, `mc_replicates.csv`, `mc_reference_weights.csv` | Monte Carlo recovery, 9 conditions by 500 replicates | Fig. 3; Online Resource 1, Tables S3 and S4 |
 | `population_check.csv` | Agreement of two independent populations with the same item displacements | Section 4.10 |
-| `stakeholder_size_summary.csv`, `stakeholder_size_replicates.csv` | Recovery by stakeholder sample size | Table 17 |
-| `intensity_summary.csv` | Accuracy of rank-based weighting schemes | Table 18 |
-| `within_block_summary.csv`, `within_block_replicates.csv` | Within-block and global sorting | Table 19 |
-| `plotting_position_accuracy.csv` | Plotting positions against exact expected normal order statistics | Section 2.1.1 |
+| `stakeholder_size_summary.csv`, `stakeholder_size_replicates.csv` | Recovery by stakeholder sample size | Table 15 |
+| `intensity_summary.csv` | Accuracy of rank-based weighting schemes | Table 16; Online Resource 1, Tables S5 and S6 |
+| `within_block_summary.csv`, `within_block_replicates.csv` | Within-block and global sorting | Table 17 |
+| `plotting_position_accuracy.csv` | Plotting positions against exact expected normal order statistics | Online Resource 1, Table S7 |
+| `dgp_item_baselines.csv`, `dgp_rating_baselines.csv` | Parameters of the data-generating process | Online Resource 1, Tables S1 and S2 |
+
+## Designs of Studies 2 to 5
+
+| Study | Design | Seeds |
+|---|---|---|
+| 2, Monte Carlo recovery | Expert panels of 10 (P1 4, P2 3, P3 3), 15 (5, 5, 5) and 30 (10, 10, 10) by separation 0.5, 1 and 2; 80 stakeholders; 500 replicates per condition | experts 10000 c + r, stakeholders 10000 c + r + 5000 (condition c = 1, ..., 9; replicate r) |
+| 3, stakeholder sample size | 40, 80, 160, 320 and 640 stakeholders in the shares 35:28:17; noise-free reference experts; 500 replicates per size | 40000 + 1000 c + r |
+| 4, preference intensity | 4, 6 and 8 criteria; true weights from the uniform distribution on the simplex (N-1) or from normalized uniform components (N); ranking noise 0 and 0.5; 10,000 trials per condition | 31 (L'Ecuyer-CMRG streams) |
+| 5, within-block and global sorting | 30 experts, archetype pairs P1-P2 and P1-P3, separation 1 and 2; 500 replicates per condition | 20000 + 1000 c + r |
+
+The population values of the item priorities in Studies 2 and 3 use a stakeholder population fifty times the
+sample with the item displacements of the replicate (seed 1000000 plus the replicate seed).
 
 The data sets of Study 1 can be regenerated in R, for example
 `qmccm::simulate_experts(n = c(P1 = 5, P2 = 5, P3 = 5), seed = 101)` for the standard panel.

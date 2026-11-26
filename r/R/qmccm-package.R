@@ -5,7 +5,8 @@
 #' thematic blocks, ranks the evaluation criteria and rates every block on every
 #' criterion. Stakeholders rate the same items. The package converts ranks into
 #' Blom normal scores, derives criterion weights from the criterion ranks, scores
-#' the blocks with scale-anchored fuzzy TOPSIS, VIKOR, PROMETHEE and WASPAS,
+#' the blocks with fuzzy TOPSIS, VIKOR and WASPAS against the bounds of the
+#' rating scale and with PROMETHEE thresholds in scale units,
 #' gates stakeholder demand by the strategic block weights and maps the
 #' integrated scores onto a declared forced distribution of tiers.
 #'

@@ -57,7 +57,7 @@ bwm_vectors <- function(ranks, anchor = 9, map = c("geometric", "linear"), round
 
 #' Solve the linear Best-Worst Method
 #'
-#' Solves the linear model of Rezaei (2016): minimise `xi` subject to
+#' Solves the linear model of Rezaei (2016): minimize `xi` subject to
 #' `|w_B - a_Bj w_j| <= xi`, `|w_j - a_jW w_W| <= xi`, `sum(w) = 1` and
 #' `w >= 0`.
 #'

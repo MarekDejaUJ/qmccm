@@ -64,12 +64,12 @@ fuzzy_topsis <- function(fm, weights, type = NULL, reference = c("scale", "sampl
 #' Fuzzy VIKOR scores of blocks
 #'
 #' Computes the group utility `S`, the individual regret `R` and the compromise
-#' index `Q` of every block from normalised fuzzy differences to the ideal
+#' index `Q` of every block from normalized fuzzy differences to the ideal
 #' evaluation (Opricovic 2011), defuzzified by the graded mean integration
 #' representation. With `reference = "scale"` the ideal and the anti-ideal are
 #' the scale bounds and `Q = v S + (1 - v) R / max(w)`, which uses the
 #' theoretical ranges `0 <= S <= 1` and `0 <= R <= max(w)`; with
-#' `reference = "sample"` the classical range normalisation over the observed
+#' `reference = "sample"` the classical range normalization over the observed
 #' blocks applies. The score is `1 - Q`.
 #'
 #' @inheritParams fuzzy_topsis
@@ -251,7 +251,7 @@ fuzzy_promethee <- function(fm, weights, type = NULL, pref = "v-shape", q = 0, p
 #' every score in `[0, 1]` by the sum of the scores, so the ratio of two block
 #' weights equals the ratio of their scores and no block receives a weight of
 #' zero unless its score is zero. `"shift"` subtracts the smallest observed
-#' score before normalising, which gives the lowest block an almost null weight
+#' score before normalizing, which gives the lowest block an almost null weight
 #' whatever its score.
 #'
 #' @param score A named numeric vector of block scores in `[0, 1]`.

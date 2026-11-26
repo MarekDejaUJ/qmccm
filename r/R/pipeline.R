@@ -2,7 +2,7 @@
 #'
 #' Collects every choice that has to be fixed before the data are seen: the
 #' criterion weighting mode, the fuzzy aggregation, the reference of the MCDA
-#' scores, the methods and the primary method, the normalisation of block
+#' scores, the methods and the primary method, the normalization of block
 #' weights, the integration operator, the ranking scope of stakeholder ratings
 #' and the forced distribution of tiers.
 #'
@@ -20,7 +20,7 @@
 #' @param primary Method whose block weights enter the integration.
 #' @param vikor_v,waspas_lambda Parameters of VIKOR and WASPAS.
 #' @param promethee A list of arguments of [fuzzy_promethee()].
-#' @param normalization Block weight normalisation, see [block_weights()].
+#' @param normalization Block weight normalization, see [block_weights()].
 #' @param objective Optional objective weighting method of
 #'   [objective_weights()].
 #' @param combine Combination of subjective and objective weights.

@@ -16,7 +16,7 @@ criterion.}
 A list with the `weights` and the optimal `xi`.
 }
 \description{
-Solves the linear model of Rezaei (2016): minimise `xi` subject to
+Solves the linear model of Rezaei (2016): minimize `xi` subject to
 `|w_B - a_Bj w_j| <= xi`, `|w_j - a_jW w_W| <= xi`, `sum(w) = 1` and
 `w >= 0`.
 }

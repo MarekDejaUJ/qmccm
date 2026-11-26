@@ -28,4 +28,4 @@ The package is rewritten around a documented and tested set of functions; code w
 
 # qmccm 0.2.2
 
-* First public version.
+* Version of the submitted article.

@@ -29,7 +29,7 @@ likert_tfn <- function(x, scale = c(1, 7), spread = 1) {
 #' Aggregates the triangular fuzzy evaluations of the respondents into one fuzzy
 #' number per block and criterion. `method = "mean"` averages every vertex over
 #' the respondents (Chen 2000); the spread of the result reflects the typical
-#' uncertainty of a single judgement and does not depend on the size of the
+#' uncertainty of a single judgment and does not depend on the size of the
 #' panel. `method = "envelope"` takes the minimum lower vertex, the geometric
 #' mean of the modal values and the maximum upper vertex; its spread grows with
 #' the panel until it covers the whole scale.

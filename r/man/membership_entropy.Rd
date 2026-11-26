@@ -2,7 +2,7 @@
 % Please edit documentation in R/cluster.R
 \name{membership_entropy}
 \alias{membership_entropy}
-\title{Normalised membership entropy}
+\title{Normalized membership entropy}
 \usage{
 membership_entropy(u)
 }

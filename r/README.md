@@ -2,18 +2,14 @@
 
 Q-Multi-Criteria Consensus Model in R.
 
-The package builds one priority structure out of the disagreement of two constituencies. An expert panel ranks items within thematic blocks, ranks the evaluation criteria and rates every block on every criterion; stakeholders rate the same items. Ranks become Blom normal scores, the criterion ranks become weights, the block ratings become scale-anchored fuzzy TOPSIS, VIKOR, PROMETHEE and WASPAS scores, the demand of the stakeholders is gated by the strategic block weights, and the integrated scores fill a forced distribution of tiers declared before the analysis. Diagnostics report Q-factors with distinguishing and consensus items, fuzzy c-means memberships, the multivariate Q protocol of Gao and Soranzo, rank acceptability under weight perturbation and bootstrap intervals.
+The package builds one priority structure out of the disagreement of two constituencies. An expert panel ranks items within thematic blocks, ranks the evaluation criteria and rates every block on every criterion; stakeholders rate the same items. Ranks become Blom normal scores, the criterion ranks become weights, the block ratings become fuzzy TOPSIS, VIKOR and WASPAS scores against the bounds of the rating scale and PROMETHEE net flows with thresholds in scale units, the demand of the stakeholders is gated by the strategic block weights, and the integrated scores fill a forced distribution of tiers declared before the analysis. Diagnostics report Q-factors with distinguishing and consensus items, fuzzy c-means memberships, the multivariate Q protocol of Gao and Soranzo, rank acceptability under weight perturbation and bootstrap intervals.
 
 ## Installation
 
-```r
-install.packages("qmccm", repos = c("https://marekdejauj.r-universe.dev", "https://cloud.r-project.org"))
-```
-
-The development version installs from GitHub:
+The package installs from GitHub:
 
 ```r
-remotes::install_github("MarekDejaUJ/qmccm", subdir = "r")
+remotes::install_github("MarekDejaUJ/qmccm", subdir = "r", build_vignettes = TRUE)
 ```
 
 ## Example
@@ -49,7 +45,7 @@ Real data enter through `qmccm_design()`, `expert_data()` and `stakeholder_data(
 
 ## Documentation
 
-The guide at <https://marekdejauj.github.io/qmccm/> holds the reference and three articles: getting started, the method with every formula, and the diagnostics.
+Every function has a help page, and three vignettes cover getting started, the method with every formula, and the diagnostics (`browseVignettes("qmccm")`).
 
 ## Python
 

@@ -39,7 +39,7 @@ Computes the weights of every expert from the criterion ranks with
 [rank_weights()] and aggregates them. Interval-type weights
 (`"blom"`, `"rank_sum"`, `"roc"`, `"rank_reciprocal"`, `"equal"`) are averaged
 arithmetically. Ratio-type weights (`"geometric"`) are aggregated by the
-normalised geometric mean, which preserves the multiplicative consistency of
+normalized geometric mean, which preserves the multiplicative consistency of
 the individual comparison systems (Aczel and Saaty 1983).
 }
 \examples{

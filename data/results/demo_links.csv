@@ -1,0 +1,6 @@
+"link","spearman","top8_overlap","tier_agreement"
+"probability",1,8,1
+"logistic",0.999633431085044,8,0.9375
+"exponential",0.993035190615836,8,0.875
+"rank",0.984970674486803,7,0.75
+"minmax",0.998533724340176,8,0.875

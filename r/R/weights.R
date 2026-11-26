@@ -93,7 +93,7 @@ rank_weights <- function(ranks, method = c("blom", "geometric", "rank_sum", "ran
 #' [rank_weights()] and aggregates them. Interval-type weights
 #' (`"blom"`, `"rank_sum"`, `"roc"`, `"rank_reciprocal"`, `"equal"`) are averaged
 #' arithmetically. Ratio-type weights (`"geometric"`) are aggregated by the
-#' normalised geometric mean, which preserves the multiplicative consistency of
+#' normalized geometric mean, which preserves the multiplicative consistency of
 #' the individual comparison systems (Aczel and Saaty 1983).
 #'
 #' @param criteria_ranks A numeric matrix with one row per expert and one column
@@ -270,7 +270,7 @@ objective_weights <- function(x, method = c("entropy", "critic", "merec", "cilos
 #' Combine subjective and objective weights
 #'
 #' @param subjective,objective Numeric weight vectors of equal length.
-#' @param method `"multiplicative"`, the normalised product, under which a
+#' @param method `"multiplicative"`, the normalized product, under which a
 #'   criterion is influential only when it is both judged important and
 #'   informative, or `"average"`, the arithmetic mean.
 #'
