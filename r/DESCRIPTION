@@ -1,30 +1,43 @@
 Package: qmccm
-Title: Q Multi-Criteria Consensus Model
-Version: 0.2.0
-Authors@R: c(
-    person(
-      "Marek", "Deja",
-      email = "marek.deja@uj.edu.pl",
-      role = c("aut", "cre")
-    )
-  )
-Description: An integrated framework for building consensus priorities using 
-    Q-methodology and Fuzzy Multi-Criteria Decision Making (MCDM). 
-    Supports dual-track input from ranking and rating (Likert) surveys.
-Depends: R (>= 4.0.0)
-Imports: 
-    tidyverse,
-    qmethod,
-    ordinal,
-    e1071,
-    stats,
-    utils,
-    tibble
-Suggests: 
-    Rglpk,
-    knitr,
-    rmarkdown
-License: MIT
+Type: Package
+Title: Q-Multi-Criteria Consensus Model
+Version: 0.3.0
+Authors@R: person("Marek", "Deja", email = "marek.deja@uj.edu.pl",
+    role = c("aut", "cre", "cph"), comment = c(ORCID = "0000-0003-0015-2322"))
+Description: Builds consensus-weighted priority structures from two
+    constituencies: an expert panel that ranks items within thematic
+    blocks, ranks evaluation criteria and rates blocks on the criteria,
+    and stakeholders who rate the same items. Ranks become Blom normal
+    scores (Blom 1958). Criterion weights follow from
+    the criterion ranks either as null-anchored normal-score weights or by
+    a geometric propagation into multiplicatively consistent Best-Worst
+    Method vectors (Rezaei 2015 <doi:10.1016/j.omega.2014.11.009>). Block
+    weights come from scale-anchored fuzzy TOPSIS, VIKOR, PROMETHEE and
+    WASPAS scores, and stakeholder demand is gated by the block weights.
+    The package reports Q-factor analysis with distinguishing and consensus
+    items, fuzzy c-means memberships, the five analyses of the
+    multivariate Q protocol of Gao and Soranzo (2020)
+    <doi:10.3389/fpsyg.2020.556509>, rank acceptability under weight
+    perturbation, bootstrap intervals and a data-generating process for
+    simulation studies.
+License: MIT + file LICENSE
+URL: https://github.com/MarekDejaUJ/qmccm, https://marekdejauj.github.io/qmccm/
+BugReports: https://github.com/MarekDejaUJ/qmccm/issues
 Encoding: UTF-8
+Language: en-US
+Depends: R (>= 4.1.0)
+Imports:
+    ggplot2 (>= 3.4.0),
+    grDevices,
+    lpSolve,
+    stats,
+    utils
+Suggests:
+    knitr,
+    qmethod,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0
 LazyData: true
-RoxygenNote: 7.3.3

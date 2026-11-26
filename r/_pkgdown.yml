@@ -1,0 +1,69 @@
+url: https://marekdejauj.github.io/qmccm/
+template:
+  bootstrap: 5
+reference:
+- title: Design and data
+  contents:
+  - qmccm_design
+  - demo_design
+  - expert_data
+  - stakeholder_data
+  - simulate_experts
+  - simulate_stakeholders
+- title: Model
+  contents:
+  - qmccm
+  - qmccm_control
+  - blom_scores
+  - normal_scores
+  - ratings_to_ranks
+  - track_scores
+  - rank_weights
+  - criterion_weights
+  - kendall_w
+  - bwm_vectors
+  - bwm_solve
+  - bwm_consistency
+  - objective_weights
+  - combine_weights
+  - likert_tfn
+  - aggregate_tfn
+  - defuzzify
+  - fuzzy_matrix
+  - fuzzy_topsis
+  - fuzzy_vikor
+  - fuzzy_promethee
+  - fuzzy_waspas
+  - mcdm_scores
+  - block_weights
+  - item_position
+  - integrate_priorities
+  - qsort_preset
+  - assign_tiers
+  - is_symmetric_preset
+- title: Diagnostics
+  contents:
+  - q_factor
+  - fuzzy_cmeans
+  - kmeans_clusters
+  - membership_entropy
+  - adjusted_rand_index
+  - gao_soranzo
+  - rank_ordered_logit
+  - split_plot_anova
+  - q_dominance
+  - subgroup_weights
+  - oat_sensitivity
+  - rank_acceptability
+  - bootstrap_weights
+  - jackknife_weights
+- title: Plots
+  contents:
+  - starts_with("plot_")
+  - theme_qmccm
+articles:
+- title: Articles
+  contents:
+  - qmccm
+  - method
+  - diagnostics

@@ -1,0 +1,107 @@
+---
+title: "Consensus and robustness diagnostics"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Consensus and robustness diagnostics}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.5, fig.height = 4)
+library(qmccm)
+```
+
+A consensus priority structure is meaningful when the experts share a strategic architecture. The package diagnoses the structure of the panel, the agreement of the methods and the stability of the weights.
+
+```{r}
+x <- simulate_experts(n = c(P1 = 10, P2 = 10, P3 = 10), seed = 303)
+z <- track_scores(x)
+blocks <- x$design$items$block
+```
+
+## Q-factor analysis
+
+`q_factor()` correlates the experts over items, extracts principal components, rotates them with varimax and flags the experts who define every factor. The number of factors follows a parallel analysis in which the scores of every expert are permuted within blocks, so the reference eigenvalues keep the within-block design.
+
+```{r}
+qf <- q_factor(z, blocks = blocks, n_parallel = 200, seed = 1)
+qf
+table(factor = qf$assignment, archetype = x$group, useNA = "ifany")
+```
+
+Factor scores are compared with the standard error of differences of Brown (1980). Consensus items do not differ significantly between any pair of factors.
+
+```{r}
+head(qf$items[order(qf$items$max_difference), c("item", "category", "max_difference")])
+plot_consensus_map(qf)
+```
+
+Within-block rankings carry the preferences of the experts inside every block and nothing about the preference between blocks. Two archetypes that order the items of every block alike but weigh the blocks differently therefore load on one factor; their difference appears in the block ratings.
+
+## Fuzzy clustering
+
+`fuzzy_cmeans()` assigns graded memberships. The normalised membership entropy marks experts whose membership is spread over the clusters.
+
+```{r}
+fc <- fuzzy_cmeans(z, k = 3, seed = 1)
+summary(fc$entropy)
+adjusted_rand_index(fc$cluster, x$group)
+adjusted_rand_index(qf$assignment, x$group)
+plot_memberships(fc, group = x$group)
+```
+
+## The multivariate Q protocol
+
+`gao_soranzo()` runs the five analyses of Gao and Soranzo (2020) in their within-block form: the preferences for the levels of the item variables come from a rank-ordered logit in which every block is a choice set, the preference between blocks and its interaction with the factors come from the block ratings, and dominance is compared within respondents.
+
+```{r}
+gs <- gao_soranzo(x, q = qf)
+gs
+```
+
+When the block-by-factor interaction is significant, one pooled set of block weights represents neither group, and the weights are reported by group.
+
+```{r}
+sg <- subgroup_weights(x, qf$assignment)
+round(sg$weights, 3)
+plot_block_weights(sg$weights)
+```
+
+## Agreement of methods
+
+```{r}
+fit <- qmccm(x, simulate_stakeholders(seed = 404))
+plot_agreement(fit$item_agreement)
+```
+
+## Weight sensitivity
+
+`oat_sensitivity()` perturbs one criterion weight at a time. `rank_acceptability()` draws the criterion weights from a Dirichlet distribution centred on the panel weights and reports how often every block attains every rank.
+
+```{r}
+fm <- fit$fuzzy_matrix
+w <- fit$weights
+head(oat_sensitivity(fm, w))
+ra <- rank_acceptability(fm, w, n_draws = 300, concentration = 50, seed = 1)
+plot_rank_acceptability(ra)
+```
+
+## Sampling variability of the weights
+
+Resampling the experts gives percentile intervals for the block weights, and leaving one expert out at a time measures the influence of every expert.
+
+```{r}
+bt <- bootstrap_weights(x, n_boot = 100, seed = 1)
+bt$block_intervals
+plot_block_weights(fit$block_weights, bt$block_intervals)
+head(jackknife_weights(x))
+```
+
+## Tier placements
+
+The heat map of tier placements shows how the experts place every item when each expert's scores are mapped onto the forced distribution.
+
+```{r, fig.height = 6}
+plot_tier_heatmap(z, qsort_preset("sym7_32"))
+```

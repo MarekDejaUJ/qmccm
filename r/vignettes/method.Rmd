@@ -1,0 +1,106 @@
+---
+title: "The Q-MCCM method"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The Q-MCCM method}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.5, fig.height = 4)
+library(qmccm)
+```
+
+This vignette states the computations of the package in the order in which `qmccm()` performs them.
+
+## Normal scores
+
+A ranking of $n$ objects, with rank 1 for the highest priority, becomes a set of normal scores. The object at ascending position $i$ receives
+$$z = \Phi^{-1}\!\left(\frac{i - 3/8}{n + 1/4}\right),$$
+the approximation of Blom (1958) to the expected value of the $i$-th order statistic of $n$ standard normal variables. Under the model of Thurstone (1927), in which every respondent ranks latent utilities drawn from normal distributions, the scores estimate the latent utilities on an interval scale up to the location and unit of the respondent. The probability $(i - 3/8)/(n + 1/4)$ always lies inside $(0, 1)$, so no truncation is needed. Tied objects receive the mean of the scores of the positions their tie occupies, which keeps the sum of the scores at zero.
+
+```{r}
+blom_scores(1:6)
+blom_scores(c(1, 2.5, 2.5, 4))
+```
+
+Expert rankings are scored within blocks. Stakeholder ratings are turned into ranks, across all items or within blocks, and scored in the same way, which removes differences between respondents in the use of the rating scale.
+
+## Criterion weights
+
+Every expert ranks the $J$ criteria. Two modes turn the ranking into weights, and they differ in the intensity they read into the distances between normal scores.
+
+**Mode 1, null-anchored normal-score weights.** The criteria and a virtual criterion of no importance, placed below all of them, are scored as a ranking of $J + 1$ objects, and every weight is the normal-score distance from the virtual criterion,
+$$w_j = \frac{z_j - z_0}{\sum_k (z_k - z_0)} = \frac{1 + z_j/|z_0|}{J + 1}.$$
+Because Blom scores are symmetric, the denominator equals $(J+1)|z_0|$. The most important criterion receives $2/(J+1)$, the median criterion $1/(J+1)$, and every criterion a positive weight. The weights read the distances between normal scores as differences of importance, an interval reading, and the panel weights are their arithmetic mean.
+
+**Mode 2, geometric propagation.** With $z_B$ and $z_W$ the scores of the best and the worst criterion and $t_j = (z_B - z_j)/(z_B - z_W)$, the comparison vectors of the Best-Worst Method are
+$$a_{Bj} = 9^{t_j}, \qquad a_{jW} = 9^{1 - t_j}.$$
+Every pair satisfies $a_{Bj}\, a_{jW} = 9 = a_{BW}$, the consistency condition of the method, so the comparison system is fully consistent and the weights solve the Best-Worst Method exactly:
+$$w_j \propto 9^{(z_j - z_W)/(z_B - z_W)}.$$
+Distances between normal scores are read as log-ratios of importance, a ratio reading in the tradition of the logarithmic scale of comparative judgement, and the panel weights are the normalised geometric mean of the individual weights, which preserves the ratio structure (Aczél and Saaty 1983).
+
+```{r}
+r <- c(CR1 = 2, CR2 = 5, CR3 = 1, CR4 = 6, CR5 = 3, CR6 = 4)
+rank_weights(r, "blom")
+v <- bwm_vectors(r)
+v$best_to_others * v$others_to_worst
+bwm_solve(v$best_to_others, v$others_to_worst, v$best, v$worst)
+rank_weights(r, "geometric")
+```
+
+A linear map of the same distances onto the comparison scale, $a_{Bj} = 1 + 8 t_j$, produces inconsistency by construction, because $a_{Bj} a_{jW} = 9 + 64\, t_j (1 - t_j)$ exceeds 9 whenever $0 < t_j < 1$. The input-based consistency ratio of Liang, Brunelli and Rezaei (2020) measures the excess.
+
+```{r}
+vl <- bwm_vectors(r, map = "linear")
+bwm_consistency(vl$best_to_others, vl$others_to_worst, vl$best, vl$worst)$ratio
+bwm_consistency(v$best_to_others, v$others_to_worst, v$best, v$worst)$ratio
+```
+
+Both modes preserve the order of the ranking. They differ only in the intensity assumption: the anchor of Mode 2 fixes the ratio of the best to the worst weight, and Mode 1 fixes the weight of the best criterion at $2/(J+1)$. Rank-sum, rank-reciprocal and rank-order-centroid weights are available for comparison.
+
+```{r, fig.height = 3.4}
+w <- lapply(c(blom = "blom", geometric = "geometric", rank_sum = "rank_sum", roc = "roc"),
+            function(m) rank_weights(r, m))
+plot_criterion_weights(w)
+```
+
+## Block scores
+
+Every expert rates every block on every criterion. A rating $x$ becomes the triangular fuzzy number $(x-1, x, x+1)$, truncated at the scale bounds, and the panel evaluation of a block on a criterion averages the three vertices over the experts (Chen 2000). The average keeps the spread of a single judgement; the envelope of minimum, geometric mean and maximum widens with every additional expert until it covers the whole scale.
+
+The scores of the blocks use the bounds of the rating scale as the ideal and the anti-ideal evaluation. With the scale as reference, the closeness coefficient of fuzzy TOPSIS, the compromise index of fuzzy VIKOR and the score of WASPAS of a block depend only on its own evaluations, which removes rank reversal through the addition or removal of blocks (Aires and Ferreira 2019). PROMETHEE compares blocks in pairs, so its net flows remain relative; its preference thresholds are fixed in scale units. Every method yields a score in $[0, 1]$, and the block weights are proportional to the scores of the primary method,
+$$W_b = \frac{\sigma_b}{\sum_g \sigma_g}.$$
+The ratio of two block weights equals the ratio of their scores, and no block receives a null weight unless it sits at the bottom of the scale on every criterion.
+
+```{r}
+x <- simulate_experts(seed = 101)
+fm <- fuzzy_matrix(x)
+w <- criterion_weights(x$criteria_ranks)$weights
+ms <- mcdm_scores(fm, w)
+round(ms$score, 3)
+round(ms$weight, 3)
+```
+
+## Integration
+
+The demand position of an item maps its mean normal score through the normal distribution function, $D_i = \Phi(\bar z_i) \in (0, 1)$. The integrated score multiplies demand and strategy,
+$$S_i = D_i\, W_{b(i)},$$
+or $S_i = D_i\, E_i\, W_{b(i)}$ when the expert position $E_i$ of the item also enters. All factors are positive, so the score increases in every factor and the ranking does not change when a factor is multiplied by a positive constant; the product is rank-equivalent to the equally weighted geometric mean, and a weak block dampens every item it contains. The additive operator $\alpha D_i + (1-\alpha) W_{b(i)}/\max W$ lets a high demand compensate for a weak block and serves as the comparison.
+
+```{r}
+s <- simulate_stakeholders(seed = 202)
+fit <- qmccm(x, s)
+head(fit$integration[order(fit$integration$rank), ])
+fit$filter_agreement
+```
+
+## Tiers
+
+The items fill the tiers of the declared forced distribution from the highest level down.
+
+```{r}
+qsort_preset("sym7_32")
+table(fit$tiers)
+```

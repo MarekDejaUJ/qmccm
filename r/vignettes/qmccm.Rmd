@@ -1,0 +1,87 @@
+---
+title: "Getting started with qmccm"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with qmccm}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.5, fig.height = 4)
+```
+
+The Q-Multi-Criteria Consensus Model (Q-MCCM) builds one priority structure out of two constituencies. An expert panel supplies the strategic signal: every expert ranks the items within thematic blocks, ranks the evaluation criteria and rates every block on every criterion. Stakeholders supply the demand signal by rating the items. The model weighs the criteria, scores the blocks, gates the demand of the stakeholders by the strategic block weights and maps the result onto a forced distribution of tiers that is declared before the data are seen.
+
+```{r}
+library(qmccm)
+```
+
+## The design
+
+A design is the metadata contract of a study: items with their blocks, criteria with their direction, optional categorical item variables and the rating scale. The demonstration design describes 32 competencies of a training programme in evidence synthesis.
+
+```{r}
+d <- demo_design()
+d
+head(d$items)
+d$criteria
+```
+
+Real studies build their own design with `qmccm_design()` from data frames, and collect their data with `expert_data()` and `stakeholder_data()`.
+
+## Data
+
+The data-generating process of the package simulates experts of three archetypes and stakeholders of three demand profiles.
+
+```{r}
+experts <- simulate_experts(n = c(P1 = 5, P2 = 5, P3 = 5), seed = 101)
+stakeholders <- simulate_stakeholders(n = c(Novice = 35, Intermediate = 28, Advanced = 17), seed = 202)
+experts
+stakeholders
+experts$rankings[1:3, 1:6]
+experts$criteria_ranks[1:3, ]
+experts$ratings[1, , ]
+```
+
+## Fixing the settings
+
+Every choice that changes the result is declared in one object before the analysis.
+
+```{r}
+ctl <- qmccm_control(criterion_mode = "blom", primary = "topsis", operator = "multiplicative",
+                     scope = "global", preset = "sym7_32")
+ctl
+```
+
+## Running the model
+
+```{r}
+fit <- qmccm(experts, stakeholders, ctl)
+fit
+```
+
+The summary shows the criterion weights with the concordance of the criterion ranks, the block scores of every method with the resulting block weights, the agreement of the methods at the level of blocks and of items, and the integrated ranking.
+
+```{r}
+summary(fit)
+```
+
+## The priority structure
+
+The integrated scores are assigned to the tiers of the forced distribution. The Q-grid draws the tiers along the horizontal axis, so the symmetric distribution takes the shape of a pyramid.
+
+```{r, fig.height = 3.6}
+plot_qgrid(fit$tiers, design = fit$design, order_by = fit$integration$score)
+```
+
+Shading the same grid by a numeric item statistic turns it into a heat map, here the demand position of every item.
+
+```{r, fig.height = 3.6}
+plot_qgrid(fit$tiers, fill = fit$demand_position, fill_label = "Demand position",
+           order_by = fit$integration$score)
+```
+
+## Where to go next
+
+The vignette *The Q-MCCM method* states every formula of the model, including the properties of the two criterion weighting modes and of the scale-anchored block scores. The vignette *Consensus and robustness diagnostics* covers Q-factor analysis, fuzzy clustering, the multivariate Q protocol of Gao and Soranzo and the sensitivity tools.
